@@ -117,10 +117,10 @@ export async function exportElementToPdf({
     const cssWidth = wrapperRect.width || 688;
     const cssPageHeight = (usableHeightMm / usableWidthMm) * cssWidth;
 
-    // Collect candidate safe break points (bottom of blocks) so we avoid slicing text lines
+    // Collect candidate safe break points (bottom of blocks) so we avoid slicing text lines or signatures
     const safeBreakYs = new Set<number>([0]);
     const blocks = wrapper.querySelectorAll<HTMLElement>(
-      'h1, h2, h3, p, li, tr, blockquote, pre, hr, .idaps-prose > *'
+      'h1, h2, h3, p, li, tr, blockquote, pre, hr, [data-signature-block], .idaps-prose > *'
     );
     blocks.forEach((b) => {
       const r = b.getBoundingClientRect();

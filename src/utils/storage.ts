@@ -17,10 +17,67 @@ export function loadProfile(): PenyuluhProfile {
       brandName: parsed.brandName ?? DEFAULT_PROFILE.brandName,
       tagline: parsed.tagline ?? DEFAULT_PROFILE.tagline,
       lokasi: parsed.lokasi ?? DEFAULT_PROFILE.lokasi,
+      signatureDataUrl: parsed.signatureDataUrl ?? '',
     };
   } catch {
     return { ...DEFAULT_PROFILE };
   }
+}
+
+export function formatTanggalIndo(dateStr?: string): string {
+  if (!dateStr) {
+    return new Date().toLocaleDateString('id-ID', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
+  }
+  const parsed = new Date(`${dateStr}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) return dateStr;
+  return parsed.toLocaleDateString('id-ID', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+}
+
+export function resizeSignatureImage(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    if (!file.type.startsWith('image/')) {
+      reject(new Error('Pilih file gambar (PNG, JPG, atau WebP).'));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('File gambar tidak dapat dimuat.'));
+      img.onload = () => {
+        const maxWidth = 600;
+        const maxHeight = 260;
+        let width = img.naturalWidth || img.width;
+        let height = img.naturalHeight || img.height;
+        const ratio = Math.min(1, maxWidth / width, maxHeight / height);
+        width = Math.max(1, Math.round(width * ratio));
+        height = Math.max(1, Math.round(height * ratio));
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(String(reader.result));
+          return;
+        }
+        ctx.clearRect(0, 0, width, height);
+        ctx.drawImage(img, 0, 0, width, height);
+        // Always output PNG so transparency on signature scans is preserved
+        resolve(canvas.toDataURL('image/png'));
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  });
 }
 
 export function saveProfile(profile: PenyuluhProfile): void {

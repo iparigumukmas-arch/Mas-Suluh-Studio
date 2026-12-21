@@ -20,6 +20,7 @@ export interface PenyuluhProfile {
   brandName: string;
   tagline: string;
   lokasi: string;
+  signatureDataUrl?: string;
 }
 
 export interface ModeFieldOption {

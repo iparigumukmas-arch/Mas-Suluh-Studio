@@ -136,6 +136,7 @@ export default function App() {
             activeMode={activeMode}
             onModeChange={handleModeChange}
             profile={profile}
+            onProfileChange={setProfile}
             messages={messages}
             onMessagesChange={setMessages}
             options={optionsByMode[activeMode]}

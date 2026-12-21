@@ -151,29 +151,17 @@ Parameter materi:
 - Pokbin/Sasaran: ${options.pokbin || 'Majelis Taklim Umum'}
 - Tanggal Materi: ${formatTanggalIndonesia(options.tanggal)}
 
-Wajib susun dengan urutan heading berikut:
-## 1. Judul & Identitas Penyuluh
-(Cantumkan judul serta daftar rapi: Nama, NIP, Pangkat/Golongan, Unit Kerja, Pokbin/Sasaran, Durasi.)
-## 2. Pembukaan
-(Salam, hamdalah, shalawat, dan sapaan hangat kepada jamaah.)
-## 3. Ayat Al-Qur'an
-(Teks Arab berharakat di baris tersendiri, terjemah Indonesia, dan sumber surah:ayat.)
-## 4. Hadis
-(Teks Arab berharakat di baris tersendiri bila yakin shahih/hasan, terjemah, perawi, kitab sumber, dan catatan derajat bila perlu.)
-## 5. Kisah Pendukung
-(Kisah teladan yang menyentuh dan membumi; nyatakan sumber/status kisahnya dengan jujur.)
-## 6. Penjelasan Utama
-(Panjang dan kedalaman disesuaikan untuk durasi ${options.durasi || '10 menit'}, bahasa lisan yang ramah.)
-## 7. Hikmah
-(Poin-poin renungan yang dekat dengan kehidupan sehari-hari.)
-## 8. Kesimpulan
-(Ringkas, menguatkan, dan menenangkan.)
-## 9. Doa Penutup
-(Teks Arab berharakat dan terjemah makna yang lembut.)
-## 10. Referensi / Rujukan
-(Pisahkan jelas kategori Al-Qur'an, Hadis, dan Kitab/Pendapat Ulama.)
-## 11. Tanggal & Tanda Tangan Penyuluh
-(Format resmi: ${lokasi}, ${formatTanggalIndonesia(options.tanggal)}, ruang tanda tangan, ${namaPenyuluh}, NIP. ${nipPenyuluh}, ${unitKerja}.)`,
+ATURAN FORMAT KHUSUS /CERAMAH (WAJIB DIIKUTI):
+1. Tulis Judul materi di baris paling atas menggunakan format "# Judul Materi".
+2. Di bawah judul, tulis baris identitas singkat tanpa subjudul "Identitas" (cukup baris rapi dengan pemisah: Penyuluh: ${namaPenyuluh}${nipPenyuluh && nipPenyuluh !== '-' ? ` · NIP. ${nipPenyuluh}` : ''} · ${pangkatPenyuluh} · ${unitKerja} · Sasaran: ${options.pokbin || 'Majelis Taklim Umum'} · Durasi: ${options.durasi || '10 menit'}), lalu garis pemisah "---".
+3. JANGAN menulis subjudul/label struktur apa pun seperti "Identitas", "Pembukaan", "Pendahuluan", "Ayat Al-Qur'an", "Hadis", "Kisah Pendukung", "Penjelasan Utama", "Hikmah", "Kesimpulan", "Doa Penutup", "Referensi", atau "Tanggal & Tanda Tangan".
+4. Sajikan isi ceramah secara utuh, mengalir alami seperti naskah siap dibawakan langsung di hadapan jamaah:
+   - Awali dengan salam, hamdalah, shalawat, dan sapaan hangat.
+   - Sisipkan ayat Al-Qur'an berharakat di baris tersendiri beserta terjemah Indonesia dan sumber (nama surah & nomor ayat).
+   - Sisipkan hadis yang shahih/hasan beserta terjemah, perawi, dan kitab sumber (nyatakan jujur jika belum pasti).
+   - Alirkan kisah pendukung yang menyentuh, penjelasan membumi sesuai durasi ${options.durasi || '10 menit'}, hikmah harian, simpulan hangat, lalu doa penutup berharakat beserta terjemah dan salam penutup.
+   - Di paling bawah setelah garis pemisah tipis "---", cantumkan catatan rujukan singkat (sebutkan sumber Al-Qur'an, Hadis, dan pendapat ulama secara terpisah) dalam huruf miring atau poin ringkas tanpa judul besar.
+5. JANGAN menulis blok tanggal, tempat, NIP, nama, atau area tanda tangan di akhir naskah, karena aplikasi otomatis menyisipkan blok tanda tangan resmi lengkap dengan gambar tanda tangan penyuluh.`,
 
     kitab: `MODE AKTIF: /KITAB (Analisis Teks Arab & Kitab Turats)
 Parameter kajian:

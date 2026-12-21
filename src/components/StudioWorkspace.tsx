@@ -11,6 +11,8 @@ import {
   RotateCcw,
   Send,
   Square,
+  Trash2,
+  Upload,
 } from 'lucide-react';
 import {
   detectModeFromCommand,
@@ -24,14 +26,17 @@ import { exportElementToPdf } from '../utils/pdf';
 import {
   downloadMarkdownFile,
   extractDocumentTitle,
+  resizeSignatureImage,
   slugifyFilename,
 } from '../utils/storage';
 import { MarkdownRenderer } from './MarkdownRenderer';
+import { SignatureBlock } from './SignatureBlock';
 
 interface StudioWorkspaceProps {
   activeMode: StudioModeId;
   onModeChange: (mode: StudioModeId) => void;
   profile: PenyuluhProfile;
+  onProfileChange: (next: PenyuluhProfile) => void;
   messages: StudioMessage[];
   onMessagesChange: (next: StudioMessage[]) => void;
   options: Record<string, string>;
@@ -47,6 +52,7 @@ export function StudioWorkspace({
   activeMode,
   onModeChange,
   profile,
+  onProfileChange,
   messages,
   onMessagesChange,
   options,
@@ -68,6 +74,20 @@ export function StudioWorkspace({
   const abortRef = useRef<AbortController | null>(null);
   const outputEndRef = useRef<HTMLDivElement | null>(null);
   const outputContentRef = useRef<HTMLDivElement | null>(null);
+  const signatureInputRef = useRef<HTMLInputElement | null>(null);
+
+  const handleQuickSignatureUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setErrorText(null);
+    try {
+      const dataUrl = await resizeSignatureImage(file);
+      onProfileChange({ ...profile, signatureDataUrl: dataUrl });
+    } catch (err) {
+      setErrorText(err instanceof Error ? err.message : 'Gagal memuat gambar tanda tangan.');
+    }
+  };
 
   const modeConfig = MODE_MAP[activeMode];
   const latestAssistant = [...messages].reverse().find((m) => m.role === 'assistant');
@@ -542,6 +562,60 @@ export function StudioWorkspace({
               </div>
             )}
 
+            {/* Quick Signature Upload for Ceramah & Penyuluh */}
+            {showLetterhead && (
+              <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-[#F8F6F1] border border-[#E4DFD5] rounded-lg">
+                <div className="flex items-center gap-3 min-w-0">
+                  {profile.signatureDataUrl ? (
+                    <div className="bg-white border border-[#E4DFD5] rounded px-2.5 py-1 h-11 flex items-center justify-center shrink-0">
+                      <img
+                        src={profile.signatureDataUrl}
+                        alt={`Tanda tangan ${profile.nama}`}
+                        className="max-h-9 max-w-[110px] object-contain mix-blend-multiply"
+                      />
+                    </div>
+                  ) : null}
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-[#24211D]">
+                      Tanda Tangan Penyuluh ({profile.nama})
+                    </p>
+                    <p className="text-[11px] text-[#635C52] truncate">
+                      {profile.signatureDataUrl
+                        ? 'Otomatis disisipkan di akhir naskah, cetak & PDF.'
+                        : 'Unggah PNG/JPG tanda tangan untuk langsung disisipkan di naskah.'}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <input
+                    ref={signatureInputRef}
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={handleQuickSignatureUpload}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => signatureInputRef.current?.click()}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white border border-[#E4DFD5] text-[#143A2F] rounded-md hover:border-[#143A2F] transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>{profile.signatureDataUrl ? 'Ganti' : 'Unggah TTD'}</span>
+                  </button>
+                  {profile.signatureDataUrl && (
+                    <button
+                      type="button"
+                      onClick={() => onProfileChange({ ...profile, signatureDataUrl: '' })}
+                      aria-label="Hapus tanda tangan"
+                      className="inline-flex items-center justify-center w-8 h-8 border border-[#E4DFD5] bg-white text-[#8B3A3A] rounded-md hover:bg-[#F8EDED] transition-colors cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+
             {/* Main Brief Input */}
             <div>
               <label htmlFor="studio-prompt" className="block text-xs font-medium text-[#635C52] mb-1.5">
@@ -747,7 +821,12 @@ export function StudioWorkspace({
                       className={`max-w-3xl ${isLatestAssistant ? '' : 'no-print'}`}
                     >
                       {msg.content ? (
-                        <MarkdownRenderer content={msg.content} />
+                        <>
+                          <MarkdownRenderer content={msg.content} />
+                          {isLatestAssistant && showLetterhead && !isStreaming && (
+                            <SignatureBlock profile={profile} tanggal={options.tanggal} />
+                          )}
+                        </>
                       ) : (
                         <div className="space-y-3 py-2" aria-label="Sedang memuat konten">
                           <div className="h-5 w-48 bg-[#F0ECE3] rounded animate-pulse" />
