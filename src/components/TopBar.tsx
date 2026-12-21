@@ -6,6 +6,8 @@ interface TopBarProps {
   activeView: AppView;
   onNavigate: (view: AppView) => void;
   onNewProduction: () => void;
+  profilePhotoUrl?: string;
+  profileName?: string;
 }
 
 const NAV_ITEMS: Array<{ id: AppView; label: string }> = [
@@ -15,7 +17,13 @@ const NAV_ITEMS: Array<{ id: AppView; label: string }> = [
   { id: 'profil', label: 'Profil' },
 ];
 
-export function TopBar({ activeView, onNavigate, onNewProduction }: TopBarProps) {
+export function TopBar({
+  activeView,
+  onNavigate,
+  onNewProduction,
+  profilePhotoUrl,
+  profileName,
+}: TopBarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const handleSelect = (view: AppView) => {
@@ -44,11 +52,18 @@ export function TopBar({ activeView, onNavigate, onNewProduction }: TopBarProps)
                 key={item.id}
                 type="button"
                 onClick={() => handleSelect(item.id)}
-                className={`relative py-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#143A2F] rounded-sm ${
+                className={`relative py-1 inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#143A2F] rounded-sm ${
                   isActive ? 'text-[#143A2F]' : 'text-[#635C52] hover:text-[#143A2F]'
                 }`}
               >
-                {item.label}
+                {item.id === 'profil' && profilePhotoUrl && (
+                  <img
+                    src={profilePhotoUrl}
+                    alt={profileName || 'Foto profil'}
+                    className="w-5 h-5 rounded-full object-cover border border-[#E4DFD5]"
+                  />
+                )}
+                <span>{item.label}</span>
                 {isActive && (
                   <span className="absolute left-0 right-0 -bottom-[21px] h-[2px] bg-[#143A2F]" />
                 )}

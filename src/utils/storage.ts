@@ -17,6 +17,7 @@ export function loadProfile(): PenyuluhProfile {
       brandName: parsed.brandName ?? DEFAULT_PROFILE.brandName,
       tagline: parsed.tagline ?? DEFAULT_PROFILE.tagline,
       lokasi: parsed.lokasi ?? DEFAULT_PROFILE.lokasi,
+      photoDataUrl: parsed.photoDataUrl ?? '',
       signatureDataUrl: parsed.signatureDataUrl ?? '',
     };
   } catch {
@@ -73,6 +74,44 @@ export function resizeSignatureImage(file: File): Promise<string> {
         ctx.drawImage(img, 0, 0, width, height);
         // Always output PNG so transparency on signature scans is preserved
         resolve(canvas.toDataURL('image/png'));
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+export function resizeProfilePhoto(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    if (!file.type.startsWith('image/')) {
+      reject(new Error('Pilih file gambar (JPG, PNG, atau WebP).'));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Gagal membaca file foto.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('File foto tidak dapat dimuat.'));
+      img.onload = () => {
+        const size = 320;
+        const naturalW = img.naturalWidth || img.width;
+        const naturalH = img.naturalHeight || img.height;
+        const cropSize = Math.min(naturalW, naturalH);
+        const sx = Math.max(0, Math.round((naturalW - cropSize) / 2));
+        const sy = Math.max(0, Math.round((naturalH - cropSize) / 2));
+
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(String(reader.result));
+          return;
+        }
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, size, size);
+        ctx.drawImage(img, sx, sy, cropSize, cropSize, 0, 0, size, size);
+        resolve(canvas.toDataURL('image/jpeg', 0.88));
       };
       img.src = String(reader.result);
     };

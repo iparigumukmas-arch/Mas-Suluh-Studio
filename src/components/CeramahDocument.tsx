@@ -1,4 +1,5 @@
 import { PenyuluhProfile } from '../types';
+import { formatTanggalIndo } from '../utils/storage';
 import { MarkdownRenderer } from './MarkdownRenderer';
 import { SignatureBlock } from './SignatureBlock';
 
@@ -38,7 +39,7 @@ function splitTitleAndBody(raw: string): { title: string; body: string } {
       startIdx++;
       continue;
     }
-    if (/^(nama|nip|jabatan|pangkat|kua|unit kerja|pokbin|sasaran|penyuluh|durasi)\s*[:·]/i.test(t)) {
+    if (/^(nama|nip|jabatan|pangkat|kua|unit kerja|pokbin|sasaran|penyuluh|durasi|tanggal(\s+bimluh)?)\s*[:·]/i.test(t)) {
       startIdx++;
       continue;
     }
@@ -67,8 +68,8 @@ export function CeramahDocument({
       value: (options.pokbin || 'Majelis Taklim Umum').trim(),
     },
     {
-      label: 'DURASI',
-      value: (options.durasi || '15 menit').trim(),
+      label: 'TANGGAL BIMLUH',
+      value: formatTanggalIndo(options.tanggal),
     },
   ];
 

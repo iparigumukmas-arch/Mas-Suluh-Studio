@@ -128,6 +128,8 @@ export default function App() {
         activeView={activeView}
         onNavigate={setActiveView}
         onNewProduction={handleNewProduction}
+        profilePhotoUrl={profile.photoDataUrl}
+        profileName={profile.nama}
       />
 
       <main className="flex-1">

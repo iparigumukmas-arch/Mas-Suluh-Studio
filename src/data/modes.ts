@@ -83,15 +83,15 @@ export const STUDIO_MODES: StudioModeConfig[] = [
     shortTitle: 'Ceramah',
     group: 'dakwah_kajian',
     description:
-      'Susun naskah bimbingan dan penyuluhan maksimal 3 halaman A4 lengkap dengan kop hijau, judul rata tengah, identitas titik dua lurus, salam Arab pembuka & penutup, doa Arab tanpa terjemahan, serta gambar tanda tangan penyuluh.',
-    formatLabel: 'Maks. 3 hal. A4 · 7 / 15 / 30 menit',
+      'Susun naskah bimbingan dan penyuluhan maksimal 3 halaman A4 lengkap dengan kop hijau, judul rata tengah, identitas titik dua lurus (dengan Tanggal Bimluh), salam Arab pembuka & penutup, doa Arab tanpa terjemahan, rujukan jujur, serta gambar tanda tangan penyuluh.',
+    formatLabel: 'Maks. 3 hal. A4 · Kop hijau',
     deliverables: [
       'Kop hijau NASKAH BIMBINGAN DAN PENYULUHAN',
       'Judul rata tengah & identitas titik dua lurus',
+      'TANGGAL BIMLUH otomatis sesuai isian',
       'Salam pembuka & penutup Arab',
-      'Isi mengalir utuh (maks. 3 hal. A4)',
       'Doa penutup Arab tanpa terjemahan',
-      'Blok & gambar tanda tangan otomatis',
+      'Rujukan lengkap & blok tanda tangan otomatis',
     ],
     placeholder: 'Contoh: Khutbah atau kultum tentang merawat keharmonisan rumah tangga dan saling menghargai...',
     examples: [
@@ -101,16 +101,10 @@ export const STUDIO_MODES: StudioModeConfig[] = [
     ],
     fields: [
       {
-        key: 'durasi',
-        label: 'Durasi (7 / 15 / 30 atau ketik bebas)',
-        type: 'text',
-        defaultValue: '15 menit',
-        placeholder: 'Misal: 7 menit, 15 menit, 30 menit',
-        options: [
-          { value: '7 menit', label: '7 menit' },
-          { value: '15 menit', label: '15 menit' },
-          { value: '30 menit', label: '30 menit' },
-        ],
+        key: 'tanggal',
+        label: 'Tanggal Bimluh',
+        type: 'date',
+        defaultValue: new Date().toISOString().slice(0, 10),
       },
       {
         key: 'pokbin',
@@ -120,10 +114,16 @@ export const STUDIO_MODES: StudioModeConfig[] = [
         placeholder: 'Contoh: Majelis Taklim Ibu-ibu Desa Gumukmas',
       },
       {
-        key: 'tanggal',
-        label: 'Tanggal Materi',
-        type: 'date',
-        defaultValue: new Date().toISOString().slice(0, 10),
+        key: 'durasi',
+        label: 'Target Panjang (tidak dicetak)',
+        type: 'text',
+        defaultValue: '15 menit',
+        placeholder: 'Misal: 7 menit, 15 menit, 30 menit',
+        options: [
+          { value: '7 menit', label: '7 menit' },
+          { value: '15 menit', label: '15 menit' },
+          { value: '30 menit', label: '30 menit' },
+        ],
       },
     ],
   },

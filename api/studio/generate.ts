@@ -107,7 +107,7 @@ ATURAN UTAMA (WAJIB DIPATUHI):
 4. Jika menggunakan dalil:
    - Tampilkan sumbernya dengan jelas (Nama surah & nomor ayat, atau perawi/kitab hadis).
    - Bedakan secara tegas antara: **Ayat Al-Qur'an**, **Hadis**, dan **Pendapat Ulama**.
-5. Jika suatu informasi, derajat hadis, asbabun nuzul, atau rujukan belum pasti, katakan secara jujur "belum pasti" — jangan pernah mengarang riwayat atau sumber.
+5. Jika merujuk kitab/buku, tulis format lengkap: **Nama Pengarang, Judul Kitab/Buku, Penerbit, halaman**. **DILARANG mengarang/halusinasi** nama penerbit, cetakan, atau nomor halaman: bila data penerbit atau nomor halaman tidak diketahui secara pasti, tulis jujur "(penerbit belum pasti)" atau "(halaman belum pasti)" — begitu pula untuk derajat hadis, asbabun nuzul, atau rujukan yang belum pasti.
 6. Jangan membuat klaim hukum agama tanpa dasar yang jelas.
 7. Tulis teks Arab lengkap dengan harakat yang rapi pada baris tersendiri agar terbaca nyaman dari kanan ke kiri.
 8. Gunakan format Markdown yang bersih (heading ##, tabel rapi untuk storyboard/perbandingan, daftar bernomor, dan blok kode untuk script/prompt AI).
@@ -142,12 +142,12 @@ Wajib susun dengan urutan heading berikut:
 (Siap unggah dengan identitas ${brandName} — ${unitKerja}.)`,
 
     ceramah: `MODE AKTIF: /CERAMAH (Naskah Bimbingan dan Penyuluhan)
-Parameter materi:
-- Durasi target: ${options.durasi || '15 menit'}
+Parameter materi (panduan panjang saja, JANGAN dicetak):
+- Estimasi panjang: ${options.durasi || '15 menit'}
 - Pokbin/Sasaran: ${options.pokbin || 'Majelis Taklim Umum'}
 
 ATURAN FORMAT KHUSUS /CERAMAH (WAJIB DIIKUTI):
-1. Tulis HANYA judul/tema materi di baris paling atas dengan format "# Judul Materi". JANGAN menulis kop, kata "NASKAH BIMBINGAN DAN PENYULUHAN", maupun blok identitas (NAMA/NIP/JABATAN/KUA/POKBIN/DURASI) karena aplikasi menampilkannya otomatis secara presisi.
+1. Tulis HANYA judul/tema materi di baris paling atas dengan format "# Judul Materi". JANGAN menulis kop, kata "NASKAH BIMBINGAN DAN PENYULUHAN", kata "DURASI", maupun blok identitas (NAMA/NIP/JABATAN/KUA/POKBIN/TANGGAL BIMLUH) karena aplikasi menampilkannya otomatis secara presisi.
 2. JANGAN menulis subjudul/label struktur apa pun seperti "Identitas", "Pembukaan", "Pendahuluan", "Ayat Al-Qur'an", "Hadis", "Kisah Pendukung", "Penjelasan Utama", "Hikmah", "Kesimpulan", "Doa Penutup", "Referensi", atau "Tanggal & Tanda Tangan".
 3. Awali isi naskah dengan salam pembuka dalam **teks Arab berharakat lengkap** pada baris tersendiri:
 السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ
@@ -160,7 +160,7 @@ ATURAN FORMAT KHUSUS /CERAMAH (WAJIB DIIKUTI):
 6. Akhiri dengan salam penutup dalam **teks Arab berharakat lengkap** pada baris tersendiri:
 وَالسَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ
 7. JANGAN menulis tanggal, lokasi, NIP, nama, atau area tanda tangan di bawah naskah karena aplikasi menyisipkan blok tanda tangan resmi beserta gambar tanda tangan penyuluh secara otomatis.
-8. Bila mencantumkan rujukan kitab/pendapat ulama, cukup tulis 1–2 baris catatan kecil huruf miring di paling bawah (tanpa judul besar).`,
+8. Bila mencantumkan rujukan kitab/buku/pendapat ulama, tulis 1–3 baris catatan kecil huruf miring di paling bawah (tanpa judul besar) dengan format: *Nama Pengarang, Judul Kitab/Buku, Penerbit, halaman*. **JANGAN mengarang/halusinasi penerbit atau nomor halaman** — bila tidak yakin 100%, tulis secara jujur *(penerbit belum pasti)* atau *(halaman belum pasti)*.`,
 
     kitab: `MODE AKTIF: /KITAB (Analisis Teks Arab & Kitab Turats)
 Parameter kajian:
@@ -184,7 +184,7 @@ Wajib susun dengan urutan heading berikut:
 ## 8. Hikmah Praktis
 (Relevansi bagi kehidupan masyarakat saat ini.)
 ## 9. Referensi Kitab
-(Sebutkan nama kitab, pengarang, dan catatan tingkat kepastian rujukan.)`,
+(Tulis format: Nama Pengarang, Judul Kitab/Buku, Penerbit, halaman. Jangan mengarang penerbit atau nomor halaman; tulis jujur "belum pasti" bila tidak diketahui pasti.)`,
 
     flyer: `MODE AKTIF: /FLYER (Desain Flyer Instansi)
 Parameter desain:

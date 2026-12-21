@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
-import { Check, RotateCcw, Trash2, Upload } from 'lucide-react';
+import { Camera, Check, RotateCcw, Trash2, Upload } from 'lucide-react';
 import { DEFAULT_PROFILE, STUDIO_IMAGES } from '../data/modes';
 import { PenyuluhProfile } from '../types';
-import { resizeSignatureImage } from '../utils/storage';
+import { resizeProfilePhoto, resizeSignatureImage } from '../utils/storage';
 
 interface ProfileViewProps {
   profile: PenyuluhProfile;
@@ -13,7 +13,32 @@ export function ProfileView({ profile, onSaveProfile }: ProfileViewProps) {
   const [form, setForm] = useState<PenyuluhProfile>(profile);
   const [savedNotice, setSavedNotice] = useState(false);
   const [signatureError, setSignatureError] = useState<string | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const photoInputRef = useRef<HTMLInputElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setPhotoError(null);
+    try {
+      const dataUrl = await resizeProfilePhoto(file);
+      const updated = { ...form, photoDataUrl: dataUrl };
+      setForm(updated);
+      onSaveProfile(updated);
+      setSavedNotice(true);
+      window.setTimeout(() => setSavedNotice(false), 2200);
+    } catch (err) {
+      setPhotoError(err instanceof Error ? err.message : 'Gagal memuat foto profil.');
+    }
+  };
+
+  const handleRemovePhoto = () => {
+    const updated = { ...form, photoDataUrl: '' };
+    setForm(updated);
+    onSaveProfile(updated);
+  };
 
   const handleSignatureChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -48,6 +73,7 @@ export function ProfileView({ profile, onSaveProfile }: ProfileViewProps) {
       brandName: form.brandName.trim() || DEFAULT_PROFILE.brandName,
       tagline: form.tagline.trim() || DEFAULT_PROFILE.tagline,
       lokasi: form.lokasi.trim() || DEFAULT_PROFILE.lokasi,
+      photoDataUrl: form.photoDataUrl || '',
       signatureDataUrl: form.signatureDataUrl || '',
     });
     setSavedNotice(true);
@@ -55,7 +81,7 @@ export function ProfileView({ profile, onSaveProfile }: ProfileViewProps) {
   };
 
   const handleReset = () => {
-    const reset = { ...DEFAULT_PROFILE, signatureDataUrl: '' };
+    const reset = { ...DEFAULT_PROFILE, photoDataUrl: '', signatureDataUrl: '' };
     setForm(reset);
     onSaveProfile(reset);
     setSavedNotice(true);
@@ -73,20 +99,95 @@ export function ProfileView({ profile, onSaveProfile }: ProfileViewProps) {
             className="w-full h-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#10261F]/85 via-[#10261F]/35 to-transparent" />
-          <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-8 text-[#F8F6F1]">
-            <p className="text-xs tracking-wide text-[#E2C899] mb-1">
-              Identitas Penyuluh & Instansi
-            </p>
-            <h1 className="font-display text-3xl sm:text-4xl font-semibold">
-              {form.brandName || 'Mas Suluh'} — {form.unitKerja || 'KUA Gumukmas'}
-            </h1>
-            <p className="text-sm text-[#E8E2D6] mt-1">
-              “{form.tagline || DEFAULT_PROFILE.tagline}”
-            </p>
+          <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-8 flex items-end gap-5 text-[#F8F6F1]">
+            <button
+              type="button"
+              onClick={() => photoInputRef.current?.click()}
+              aria-label="Ubah foto profil"
+              className="group relative w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden border-2 border-[#F8F6F1]/90 bg-[#143A2F] shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2C899]"
+            >
+              {form.photoDataUrl ? (
+                <img
+                  src={form.photoDataUrl}
+                  alt={`Foto profil ${form.nama || 'Penyuluh'}`}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <span className="w-full h-full flex items-center justify-center font-display text-2xl sm:text-3xl font-semibold text-[#E2C899]">
+                  {(form.nama || form.brandName || 'MS').trim().charAt(0).toUpperCase()}
+                </span>
+              )}
+              <span className="absolute inset-0 bg-[#10261F]/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                <Camera className="w-5 h-5 text-[#F8F6F1]" />
+              </span>
+            </button>
+            <div className="min-w-0">
+              <p className="text-xs tracking-wide text-[#E2C899] mb-1">
+                Identitas Penyuluh & Instansi
+              </p>
+              <h1 className="font-display text-3xl sm:text-4xl font-semibold truncate">
+                {form.brandName || 'Mas Suluh'} — {form.unitKerja || 'KUA Gumukmas'}
+              </h1>
+              <p className="text-sm text-[#E8E2D6] mt-1">
+                “{form.tagline || DEFAULT_PROFILE.tagline}”
+              </p>
+            </div>
           </div>
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-6">
+          {/* Profile Photo Upload Row */}
+          <div className="pb-6 border-b border-[#E4DFD5] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <div className="w-16 h-16 rounded-full overflow-hidden border border-[#E4DFD5] bg-[#F8F6F1] shrink-0 flex items-center justify-center">
+                {form.photoDataUrl ? (
+                  <img
+                    src={form.photoDataUrl}
+                    alt={`Pratinjau foto ${form.nama || 'Penyuluh'}`}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <Camera className="w-6 h-6 text-[#8A8276]" />
+                )}
+              </div>
+              <div className="space-y-0.5">
+                <p className="text-xs font-medium text-[#24211D]">Foto Profil Penyuluh</p>
+                <p className="text-xs text-[#635C52]">
+                  Otomatis dipotong persegi (JPG, PNG, atau WebP) dan tampil di bilah atas serta halaman profil.
+                </p>
+                {photoError && <p className="text-xs text-[#8B3A3A] pt-1">{photoError}</p>}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3 shrink-0">
+              <input
+                ref={photoInputRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                onChange={handlePhotoChange}
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={() => photoInputRef.current?.click()}
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium bg-[#F8F6F1] border border-[#E4DFD5] text-[#143A2F] rounded-lg hover:border-[#143A2F] transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                <span>{form.photoDataUrl ? 'Ganti Foto' : 'Unggah Foto'}</span>
+              </button>
+              {form.photoDataUrl && (
+                <button
+                  type="button"
+                  onClick={handleRemovePhoto}
+                  aria-label="Hapus foto profil"
+                  className="inline-flex items-center justify-center w-9 h-9 border border-[#E4DFD5] bg-white text-[#8B3A3A] rounded-lg hover:bg-[#F8EDED] transition-colors cursor-pointer"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label htmlFor="profile-nama" className="block text-xs font-medium text-[#635C52] mb-2">
