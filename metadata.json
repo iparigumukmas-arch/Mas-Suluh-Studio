@@ -1,0 +1,6 @@
+{
+  "name": "IDAPS Studio — Mas Suluh KUA Gumukmas",
+  "description": "Studio produksi dakwah digital AI untuk menyusun video dakwah, naskah ceramah, kajian kitab turats, tafsir, flyer, infografis, penyuluhan, reels, publikasi sosial, dan modul SI-Ber IPARI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

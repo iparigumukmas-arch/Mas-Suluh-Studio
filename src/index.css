@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-arabic: "Amiri", "Traditional Arabic", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-paper: #f8f6f1;
+  --color-paper-muted: #f0ece3;
+  --color-ink: #24211d;
+  --color-ink-muted: #635c52;
+  --color-line: #e4dfd5;
+  --color-emerald-deep: #143a2f;
+  --color-emerald-soft: #1f5343;
+  --color-bronze: #94662a;
+  --color-bronze-light: #b88743;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    scroll-behavior: smooth;
+  }
+
+  h1,
+  h2,
+  .font-display {
+    text-wrap: balance;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.font-arabic {
+  font-family: var(--font-arabic);
+  line-height: 2.15;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d6cfc2;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #b8afa0;
+}
+
+/* Subtle Islamic geometric lattice accent used cleanly on footer/empty frame */
+.lattice-surface {
+  background-image:
+    radial-gradient(circle at 0 0, rgba(20, 58, 47, 0.04) 1px, transparent 1px),
+    radial-gradient(circle at 12px 12px, rgba(148, 102, 42, 0.05) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Smooth print layout for Ceramah & Penyuluhan documents */
+@media print {
+  @page {
+    margin: 18mm 18mm 18mm 18mm;
+    size: A4;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-canvas {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+  }
+}
+
+.print-only {
+  display: none;
+}
