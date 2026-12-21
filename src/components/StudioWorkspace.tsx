@@ -29,6 +29,7 @@ import {
   resizeSignatureImage,
   slugifyFilename,
 } from '../utils/storage';
+import { CeramahDocument } from './CeramahDocument';
 import { MarkdownRenderer } from './MarkdownRenderer';
 import { SignatureBlock } from './SignatureBlock';
 
@@ -545,16 +546,26 @@ export function StudioWorkspace({
                           ))}
                         </select>
                       ) : (
-                        <input
-                          id={`opt-${field.key}`}
-                          type={field.type}
-                          value={value}
-                          placeholder={field.placeholder}
-                          onChange={(e) =>
-                            onOptionsChange({ ...options, [field.key]: e.target.value })
-                          }
-                          className="w-full px-3.5 py-2 text-sm bg-[#F8F6F1] border border-[#E4DFD5] rounded-lg text-[#24211D] focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#143A2F]/20 focus:border-[#143A2F]"
-                        />
+                        <>
+                          <input
+                            id={`opt-${field.key}`}
+                            type={field.type}
+                            list={field.options?.length ? `list-${field.key}` : undefined}
+                            value={value}
+                            placeholder={field.placeholder}
+                            onChange={(e) =>
+                              onOptionsChange({ ...options, [field.key]: e.target.value })
+                            }
+                            className="w-full px-3.5 py-2 text-sm bg-[#F8F6F1] border border-[#E4DFD5] rounded-lg text-[#24211D] focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#143A2F]/20 focus:border-[#143A2F]"
+                          />
+                          {field.options?.length ? (
+                            <datalist id={`list-${field.key}`}>
+                              {field.options.map((opt) => (
+                                <option key={opt.value} value={opt.value} />
+                              ))}
+                            </datalist>
+                          ) : null}
+                        </>
                       )}
                     </div>
                   );
@@ -696,17 +707,19 @@ export function StudioWorkspace({
           {/* Output Canvas */}
           {hasOutput && (
             <article className="print-canvas bg-white border border-[#E4DFD5] rounded-xl overflow-hidden">
-              {/* Printable Official Letterhead for /ceramah & /penyuluh */}
-              {showLetterhead && (
-                <div className="print-only pb-4 mb-6 border-b-2 border-[#143A2F] text-center">
-                  <p className="text-xs tracking-widest uppercase text-[#635C52]">
-                    Kantor Urusan Agama Kecamatan Gumukmas
-                  </p>
-                  <p className="font-display text-2xl font-semibold text-[#143A2F] mt-0.5">
-                    {profile.unitKerja} — {profile.brandName}
-                  </p>
-                  <p className="text-xs italic text-[#635C52] mt-0.5">
-                    “{profile.tagline}”
+              {/* Printable Official Header for /penyuluh only (/ceramah renders its own green block kop) */}
+              {activeMode === 'penyuluh' && (
+                <div
+                  className="print-only bg-[#143A2F] text-[#FFFFFF] text-center py-2.5 px-4 mb-5"
+                  style={{
+                    backgroundColor: '#143A2F',
+                    color: '#FFFFFF',
+                    WebkitPrintColorAdjust: 'exact',
+                    printColorAdjust: 'exact',
+                  }}
+                >
+                  <p className="text-[14px] font-bold tracking-[0.06em] uppercase">
+                    NASKAH BIMBINGAN DAN PENYULUHAN
                   </p>
                 </div>
               )}
@@ -821,12 +834,21 @@ export function StudioWorkspace({
                       className={`max-w-3xl ${isLatestAssistant ? '' : 'no-print'}`}
                     >
                       {msg.content ? (
-                        <>
-                          <MarkdownRenderer content={msg.content} />
-                          {isLatestAssistant && showLetterhead && !isStreaming && (
-                            <SignatureBlock profile={profile} tanggal={options.tanggal} />
-                          )}
-                        </>
+                        activeMode === 'ceramah' && isLatestAssistant ? (
+                          <CeramahDocument
+                            content={msg.content}
+                            profile={profile}
+                            options={options}
+                            showSignature={!isStreaming}
+                          />
+                        ) : (
+                          <>
+                            <MarkdownRenderer content={msg.content} />
+                            {isLatestAssistant && activeMode === 'penyuluh' && !isStreaming && (
+                              <SignatureBlock profile={profile} tanggal={options.tanggal} />
+                            )}
+                          </>
+                        )
                       ) : (
                         <div className="space-y-3 py-2" aria-label="Sedang memuat konten">
                           <div className="h-5 w-48 bg-[#F0ECE3] rounded animate-pulse" />

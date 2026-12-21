@@ -68,16 +68,44 @@
   background-size: 24px 24px;
 }
 
+/* Compact readable styling for official Ceramah A4 sheets (max 3 pages) */
+.ceramah-body .idaps-prose {
+  font-size: 13.5px;
+  line-height: 1.62;
+}
+
+.ceramah-body .idaps-prose p {
+  line-height: 1.62;
+  text-align: justify;
+}
+
+.ceramah-body .idaps-prose p[dir='rtl'] {
+  font-size: 21px;
+  line-height: 1.95;
+  padding: 0.75rem 1rem;
+  margin-top: 0.85rem;
+  margin-bottom: 0.85rem;
+  background-color: #fbfaf7;
+  text-align: right;
+}
+
+.ceramah-body .idaps-prose > * + * {
+  margin-top: 0.65rem;
+}
+
 /* Smooth print layout for Ceramah & Penyuluhan documents */
 @media print {
   @page {
-    margin: 18mm 18mm 18mm 18mm;
+    /* atas 2 cm, kanan 1,5 cm, bawah 1,5 cm, kiri 2,5 cm */
+    margin: 20mm 15mm 15mm 25mm;
     size: A4;
   }
 
   body {
     background: #ffffff !important;
     color: #111111 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 
   .no-print {
@@ -94,6 +122,7 @@
     padding: 0 !important;
     margin: 0 !important;
     background: #ffffff !important;
+    max-width: none !important;
   }
 }
 

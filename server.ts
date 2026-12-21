@@ -130,27 +130,26 @@ Wajib susun dengan urutan heading berikut:
 ## 11. Caption Media Sosial
 (Siap unggah dengan identitas ${brandName} — ${unitKerja}.)`,
 
-    ceramah: `MODE AKTIF: /CERAMAH (Naskah Materi Ceramah)
+    ceramah: `MODE AKTIF: /CERAMAH (Naskah Bimbingan dan Penyuluhan)
 Parameter materi:
-- Durasi target: ${options.durasi || '10 menit'}
-- Nama Penyuluh: ${namaPenyuluh}
-- NIP: ${nipPenyuluh}
-- Pangkat/Golongan: ${pangkatPenyuluh}
-- Unit Kerja: ${unitKerja}
+- Durasi target: ${options.durasi || '15 menit'}
 - Pokbin/Sasaran: ${options.pokbin || 'Majelis Taklim Umum'}
-- Tanggal Materi: ${formatTanggalIndonesia(options.tanggal)}
 
 ATURAN FORMAT KHUSUS /CERAMAH (WAJIB DIIKUTI):
-1. Tulis Judul materi di baris paling atas menggunakan format "# Judul Materi".
-2. Di bawah judul, tulis baris identitas singkat tanpa subjudul "Identitas" (cukup baris rapi dengan pemisah: Penyuluh: ${namaPenyuluh}${nipPenyuluh && nipPenyuluh !== '-' ? ` · NIP. ${nipPenyuluh}` : ''} · ${pangkatPenyuluh} · ${unitKerja} · Sasaran: ${options.pokbin || 'Majelis Taklim Umum'} · Durasi: ${options.durasi || '10 menit'}), lalu garis pemisah "---".
-3. JANGAN menulis subjudul/label struktur apa pun seperti "Identitas", "Pembukaan", "Pendahuluan", "Ayat Al-Qur'an", "Hadis", "Kisah Pendukung", "Penjelasan Utama", "Hikmah", "Kesimpulan", "Doa Penutup", "Referensi", atau "Tanggal & Tanda Tangan".
-4. Sajikan isi ceramah secara utuh, mengalir alami seperti naskah siap dibawakan langsung di hadapan jamaah:
-   - Awali dengan salam, hamdalah, shalawat, dan sapaan hangat.
-   - Sisipkan ayat Al-Qur'an berharakat di baris tersendiri beserta terjemah Indonesia dan sumber (nama surah & nomor ayat).
-   - Sisipkan hadis yang shahih/hasan beserta terjemah, perawi, dan kitab sumber (nyatakan jujur jika belum pasti).
-   - Alirkan kisah pendukung yang menyentuh, penjelasan membumi sesuai durasi ${options.durasi || '10 menit'}, hikmah harian, simpulan hangat, lalu doa penutup berharakat beserta terjemah dan salam penutup.
-   - Di paling bawah setelah garis pemisah tipis "---", cantumkan catatan rujukan singkat (sebutkan sumber Al-Qur'an, Hadis, dan pendapat ulama secara terpisah) dalam huruf miring atau poin ringkas tanpa judul besar.
-5. JANGAN menulis blok tanggal, tempat, NIP, nama, atau area tanda tangan di akhir naskah, karena aplikasi otomatis menyisipkan blok tanda tangan resmi lengkap dengan gambar tanda tangan penyuluh.`,
+1. Tulis HANYA judul/tema materi di baris paling atas dengan format "# Judul Materi". JANGAN menulis kop, kata "NASKAH BIMBINGAN DAN PENYULUHAN", maupun blok identitas (NAMA/NIP/JABATAN/KUA/POKBIN/DURASI) karena aplikasi menampilkannya otomatis secara presisi.
+2. JANGAN menulis subjudul/label struktur apa pun seperti "Identitas", "Pembukaan", "Pendahuluan", "Ayat Al-Qur'an", "Hadis", "Kisah Pendukung", "Penjelasan Utama", "Hikmah", "Kesimpulan", "Doa Penutup", "Referensi", atau "Tanggal & Tanda Tangan".
+3. Awali isi naskah dengan salam pembuka dalam **teks Arab berharakat lengkap** pada baris tersendiri:
+السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ
+   Diikuti hamdalah, shalawat, dan sapaan hangat kepada jamaah.
+4. Sajikan isi ceramah secara utuh, mengalir alami, ramah, dan **ringkas padat agar pasti muat maksimal 3 halaman kertas A4** (estimasi panjang: ~450–650 kata untuk 7 menit, ~700–950 kata untuk 15 menit, atau ~1.000–1.250 kata untuk 30 menit):
+   - Sisipkan ayat Al-Qur'an berharakat di baris tersendiri beserta terjemah Indonesia singkat dan sumber (nama surah & nomor ayat).
+   - Sisipkan hadis yang diyakini shahih/hasan beserta terjemah, perawi, dan kitab sumber (nyatakan jujur jika belum pasti).
+   - Alirkan kisah pendukung atau contoh keseharian yang menyentuh, penjelasan membumi, hikmah praktis, dan simpulan hangat.
+5. Tulis **doa penutup dalam teks Arab berharakat lengkap SAJA pada baris tersendiri — JANGAN diterjemahkan ke bahasa Indonesia**.
+6. Akhiri dengan salam penutup dalam **teks Arab berharakat lengkap** pada baris tersendiri:
+وَالسَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ
+7. JANGAN menulis tanggal, lokasi, NIP, nama, atau area tanda tangan di bawah naskah karena aplikasi menyisipkan blok tanda tangan resmi beserta gambar tanda tangan penyuluh secara otomatis.
+8. Bila mencantumkan rujukan kitab/pendapat ulama, cukup tulis 1–2 baris catatan kecil huruf miring di paling bawah (tanpa judul besar).`,
 
     kitab: `MODE AKTIF: /KITAB (Analisis Teks Arab & Kitab Turats)
 Parameter kajian:

@@ -14,6 +14,7 @@ import { MODE_MAP, STUDIO_MODES } from '../data/modes';
 import { PenyuluhProfile, SavedProduction, StudioModeId } from '../types';
 import { exportElementToPdf } from '../utils/pdf';
 import { downloadMarkdownFile, slugifyFilename } from '../utils/storage';
+import { CeramahDocument } from './CeramahDocument';
 import { MarkdownRenderer } from './MarkdownRenderer';
 import { SignatureBlock } from './SignatureBlock';
 
@@ -321,12 +322,23 @@ export function ArchiveView({
               )}
 
               <div ref={previewRef} className="print-canvas px-6 sm:px-8 py-6 max-w-3xl">
-                <MarkdownRenderer content={activeItem.content} />
-                {(activeItem.mode === 'ceramah' || activeItem.mode === 'penyuluh') && (
-                  <SignatureBlock
+                {activeItem.mode === 'ceramah' ? (
+                  <CeramahDocument
+                    content={activeItem.content}
                     profile={profile}
-                    tanggal={activeItem.options?.tanggal}
+                    options={activeItem.options}
+                    showSignature
                   />
+                ) : (
+                  <>
+                    <MarkdownRenderer content={activeItem.content} />
+                    {activeItem.mode === 'penyuluh' && (
+                      <SignatureBlock
+                        profile={profile}
+                        tanggal={activeItem.options?.tanggal}
+                      />
+                    )}
+                  </>
                 )}
               </div>
             </div>
