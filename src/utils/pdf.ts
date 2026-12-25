@@ -11,10 +11,10 @@ interface ExportPdfParams {
 }
 
 /**
- * Generates and downloads a crisp A4 PDF from a rendered studio document element.
- * For /ceramah mode: enforces exact A4 margins (top 2cm, left 2.5cm, bottom 1.5cm, right 1.5cm),
+ * Generates and downloads a crisp PDF from a rendered studio document element.
+ * For /ceramah mode: uses F4 (215mm x 330mm) with exact margins (top 2cm, left 2.5cm, bottom 1.5cm, right 1.5cm),
  * preserves the green block header "NASKAH BIMBINGAN DAN PENYULUHAN", colon-aligned identity table,
- * RTL Arabic Amiri typography, and auto-tightens slightly so documents fit within at most 3 A4 pages.
+ * RTL Arabic Amiri typography, and auto-calibrates density to fit cleanly in 2 F4 pages.
  */
 export async function exportElementToPdf({
   element,
@@ -27,8 +27,8 @@ export async function exportElementToPdf({
   }
 
   const isCeramah = mode === 'ceramah';
-  const pageWidthMm = 210;
-  const pageHeightMm = 297;
+  const pageWidthMm = isCeramah ? 215 : 210;
+  const pageHeightMm = isCeramah ? 330 : 297;
 
   // Exact requested margins for Ceramah: atas 2cm, kiri 2.5cm, bawah 1.5cm, kanan 1.5cm
   const marginTopMm = isCeramah ? 20 : 14;
@@ -36,9 +36,8 @@ export async function exportElementToPdf({
   const marginBottomMm = isCeramah ? 15 : 16;
   const marginRightMm = isCeramah ? 15 : 14;
 
-  const usableWidthMm = pageWidthMm - marginLeftMm - marginRightMm; // 170mm for ceramah, 182mm others
-  const usableHeightMm = pageHeightMm - marginTopMm - marginBottomMm; // 262mm for ceramah, 267mm others
-  // Reserve subtle footer band inside bottom area only if non-ceramah or multi-page ceramah
+  const usableWidthMm = pageWidthMm - marginLeftMm - marginRightMm; // 175mm for F4 ceramah, 182mm for A4 others
+  const usableHeightMm = pageHeightMm - marginTopMm - marginBottomMm; // 295mm for F4 ceramah, 267mm for A4 others
   const contentHeightMm = isCeramah ? usableHeightMm - 4 : usableHeightMm;
 
   const cssWidth = Math.round((usableWidthMm / 25.4) * 96); // ~643px for 170mm, ~688px for 182mm
@@ -108,33 +107,60 @@ export async function exportElementToPdf({
       el.style.fontSize = '10.5px';
     });
 
-    // Apply compact typography tiers for /ceramah so it fits cleanly within max 3 A4 pages
+    // Apply balanced typography tiers for /ceramah so ~4500 chars fit cleanly in 2 F4 pages
     if (isCeramah) {
-      const fontSize = compactLevel === 0 ? '12.5px' : compactLevel === 1 ? '11.4px' : '10.3px';
-      const lineHeight = compactLevel === 0 ? '1.52' : compactLevel === 1 ? '1.42' : '1.34';
-      const arabicSize = compactLevel === 0 ? '19px' : compactLevel === 1 ? '17.5px' : '16px';
+      const fontSize =
+        compactLevel === 0
+          ? '12.8px'
+          : compactLevel === 1
+            ? '11.6px'
+            : compactLevel === 2
+              ? '10.6px'
+              : '9.8px';
+      const lineHeight =
+        compactLevel === 0
+          ? '1.58'
+          : compactLevel === 1
+            ? '1.46'
+            : compactLevel === 2
+              ? '1.36'
+              : '1.28';
+      const arabicSize =
+        compactLevel === 0
+          ? '20px'
+          : compactLevel === 1
+            ? '18px'
+            : compactLevel === 2
+              ? '16.5px'
+              : '15px';
 
       clone.querySelectorAll<HTMLElement>('.idaps-prose, .idaps-prose p, .idaps-prose li').forEach((el) => {
         el.style.fontSize = fontSize;
         el.style.lineHeight = lineHeight;
       });
       clone.querySelectorAll<HTMLElement>('.idaps-prose p').forEach((el) => {
-        el.style.marginTop = compactLevel === 0 ? '6px' : '4px';
-        el.style.marginBottom = compactLevel === 0 ? '6px' : '4px';
+        el.style.marginTop = compactLevel === 0 ? '7px' : compactLevel === 1 ? '5px' : '3px';
+        el.style.marginBottom = compactLevel === 0 ? '7px' : compactLevel === 1 ? '5px' : '3px';
       });
       clone.querySelectorAll<HTMLElement>('p[dir="rtl"]').forEach((el) => {
         el.style.fontSize = arabicSize;
-        el.style.lineHeight = '1.85';
-        el.style.padding = compactLevel === 0 ? '8px 12px' : '6px 10px';
-        el.style.marginTop = '6px';
-        el.style.marginBottom = '6px';
+        el.style.lineHeight = compactLevel >= 2 ? '1.72' : '1.88';
+        el.style.padding = compactLevel === 0 ? '9px 12px' : compactLevel === 1 ? '6px 10px' : '4px 8px';
+        el.style.marginTop = compactLevel >= 2 ? '4px' : '6px';
+        el.style.marginBottom = compactLevel >= 2 ? '4px' : '6px';
+      });
+      clone.querySelectorAll<HTMLElement>('[data-ceramah-kop]').forEach((el) => {
+        el.style.marginBottom = compactLevel >= 2 ? '10px' : '16px';
+      });
+      clone.querySelectorAll<HTMLElement>('h1').forEach((el) => {
+        el.style.marginBottom = compactLevel >= 2 ? '10px' : '16px';
       });
       clone.querySelectorAll<HTMLElement>('[data-ceramah-identity]').forEach((el) => {
-        el.style.fontSize = compactLevel === 0 ? '12.5px' : '11.5px';
-        el.style.marginBottom = compactLevel === 0 ? '14px' : '10px';
+        el.style.fontSize = compactLevel === 0 ? '12.5px' : compactLevel === 1 ? '11.5px' : '10.6px';
+        el.style.marginBottom = compactLevel >= 2 ? '8px' : '14px';
       });
       clone.querySelectorAll<HTMLElement>('[data-signature-block]').forEach((el) => {
-        el.style.marginTop = compactLevel === 0 ? '24px' : '14px';
+        el.style.marginTop = compactLevel === 0 ? '24px' : compactLevel === 1 ? '16px' : '10px';
       });
     }
 
@@ -190,16 +216,16 @@ export async function exportElementToPdf({
 
   let activeWrapper: HTMLElement | null = null;
   try {
-    // Pick the cleanest density tier so /ceramah fits within max 3 A4 pages
+    // Pick the cleanest density tier so /ceramah fits cleanly within 2 F4 pages
     let chosenCompact = 0;
     if (isCeramah) {
-      for (const tier of [0, 1, 2]) {
+      for (const tier of [0, 1, 2, 3]) {
         const testWrapper = buildWrapper(tier);
         await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
         const estHeight = testWrapper.scrollHeight;
         document.body.removeChild(testWrapper);
         chosenCompact = tier;
-        if (estHeight <= cssPageHeight * 3 - 4) {
+        if (estHeight <= cssPageHeight * 2 - 4) {
           break;
         }
       }
@@ -224,7 +250,7 @@ export async function exportElementToPdf({
     const pdf = new jsPDF({
       orientation: 'portrait',
       unit: 'mm',
-      format: 'a4',
+      format: isCeramah ? [pageWidthMm, pageHeightMm] : 'a4',
       compress: true,
     });
 

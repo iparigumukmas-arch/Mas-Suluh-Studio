@@ -68,7 +68,7 @@
   background-size: 24px 24px;
 }
 
-/* Compact readable styling for official Ceramah A4 sheets (max 3 pages) */
+/* Compact readable styling for official Ceramah F4 sheets (2 pages, ~4500 chars) */
 .ceramah-body .idaps-prose {
   font-size: 13.5px;
   line-height: 1.62;
@@ -96,9 +96,19 @@
 /* Smooth print layout for Ceramah & Penyuluhan documents */
 @media print {
   @page {
-    /* atas 2 cm, kanan 1,5 cm, bawah 1,5 cm, kiri 2,5 cm */
-    margin: 20mm 15mm 15mm 25mm;
+    /* default A4 untuk mode selain /ceramah */
+    margin: 14mm;
     size: A4;
+  }
+
+  @page ceramah {
+    /* F4 (215 x 330 mm): atas 2 cm, kanan 1,5 cm, bawah 1,5 cm, kiri 2,5 cm */
+    margin: 20mm 15mm 15mm 25mm;
+    size: 215mm 330mm;
+  }
+
+  [data-ceramah-document='true'] {
+    page: ceramah;
   }
 
   body {

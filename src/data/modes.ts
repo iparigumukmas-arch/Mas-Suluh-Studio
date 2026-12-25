@@ -83,15 +83,15 @@ export const STUDIO_MODES: StudioModeConfig[] = [
     shortTitle: 'Ceramah',
     group: 'dakwah_kajian',
     description:
-      'Susun naskah bimbingan dan penyuluhan maksimal 3 halaman A4 lengkap dengan kop hijau, judul rata tengah, identitas titik dua lurus (dengan Tanggal Bimluh), salam Arab pembuka & penutup, doa Arab tanpa terjemahan, rujukan jujur, serta gambar tanda tangan penyuluh.',
-    formatLabel: 'Maks. 3 hal. A4 · Kop hijau',
+      'Susun naskah bimbingan dan penyuluhan pas 2 halaman F4 (~4.500 karakter) lengkap dengan kop hijau, judul rata tengah, identitas titik dua lurus (dengan Tanggal Bimluh), salam Arab pembuka & penutup, doa Arab tanpa terjemahan, rujukan tepercaya (Kemenag, NU Online, Fatwa MUI, aljam3, Shamela, Turath), serta gambar tanda tangan penyuluh.',
+    formatLabel: '2 hal. F4 (~4.500 karakter) · Kop hijau',
     deliverables: [
       'Kop hijau NASKAH BIMBINGAN DAN PENYULUHAN',
       'Judul rata tengah & identitas titik dua lurus',
       'TANGGAL BIMLUH otomatis sesuai isian',
       'Salam pembuka & penutup Arab',
       'Doa penutup Arab tanpa terjemahan',
-      'Rujukan lengkap & blok tanda tangan otomatis',
+      'Rujukan tepercaya & blok tanda tangan otomatis',
     ],
     placeholder: 'Contoh: Khutbah atau kultum tentang merawat keharmonisan rumah tangga dan saling menghargai...',
     examples: [

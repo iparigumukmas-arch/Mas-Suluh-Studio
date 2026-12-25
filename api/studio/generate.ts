@@ -107,7 +107,10 @@ ATURAN UTAMA (WAJIB DIPATUHI):
 4. Jika menggunakan dalil:
    - Tampilkan sumbernya dengan jelas (Nama surah & nomor ayat, atau perawi/kitab hadis).
    - Bedakan secara tegas antara: **Ayat Al-Qur'an**, **Hadis**, dan **Pendapat Ulama**.
-5. Jika merujuk kitab/buku, tulis format lengkap: **Nama Pengarang, Judul Kitab/Buku, Penerbit, halaman**. **DILARANG mengarang/halusinasi** nama penerbit, cetakan, atau nomor halaman: bila data penerbit atau nomor halaman tidak diketahui secara pasti, tulis jujur "(penerbit belum pasti)" atau "(halaman belum pasti)" — begitu pula untuk derajat hadis, asbabun nuzul, atau rujukan yang belum pasti.
+5. Utamakan rujukan dari sumber tepercaya: **kemenag.go.id**, **NU Online (nu.or.id)**, **Fatwa MUI**, **https://aljam3.com**, **shamela.ws**, dan **turath.io**.
+   - Jika data lengkap penerbit & halaman diketahui pasti, tulis: **Nama Pengarang, Judul Kitab/Buku, Penerbit, halaman**.
+   - Jika penerbit atau nomor halaman belum pasti, **cukup tulis Nama Pengarang dan Judul Kitab/Buku atau tautan/situs rujukannya** (JANGAN menulis kalimat "penerbit belum pasti" atau "halaman belum pasti").
+   - Jangan pernah mengarang penerbit, nomor halaman, riwayat, atau URL artikel spesifik yang tidak pasti; bila ragu dengan alamat URL artikel lengkap, cantumkan domain utamanya (misalnya \`kemenag.go.id\`, \`nu.or.id\`, \`https://aljam3.com\`, \`shamela.ws\`, \`turath.io\`).
 6. Jangan membuat klaim hukum agama tanpa dasar yang jelas.
 7. Tulis teks Arab lengkap dengan harakat yang rapi pada baris tersendiri agar terbaca nyaman dari kanan ke kiri.
 8. Gunakan format Markdown yang bersih (heading ##, tabel rapi untuk storyboard/perbandingan, daftar bernomor, dan blok kode untuk script/prompt AI).
@@ -143,7 +146,7 @@ Wajib susun dengan urutan heading berikut:
 
     ceramah: `MODE AKTIF: /CERAMAH (Naskah Bimbingan dan Penyuluhan)
 Parameter materi (panduan panjang saja, JANGAN dicetak):
-- Estimasi panjang: ${options.durasi || '15 menit'}
+- Estimasi penyampaian: ${options.durasi || '15 menit'}
 - Pokbin/Sasaran: ${options.pokbin || 'Majelis Taklim Umum'}
 
 ATURAN FORMAT KHUSUS /CERAMAH (WAJIB DIIKUTI):
@@ -152,15 +155,17 @@ ATURAN FORMAT KHUSUS /CERAMAH (WAJIB DIIKUTI):
 3. Awali isi naskah dengan salam pembuka dalam **teks Arab berharakat lengkap** pada baris tersendiri:
 السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ
    Diikuti hamdalah, shalawat, dan sapaan hangat kepada jamaah.
-4. Sajikan isi ceramah secara utuh, mengalir alami, ramah, dan **ringkas padat agar pasti muat maksimal 3 halaman kertas A4** (estimasi panjang: ~450–650 kata untuk 7 menit, ~700–950 kata untuk 15 menit, atau ~1.000–1.250 kata untuk 30 menit):
-   - Sisipkan ayat Al-Qur'an berharakat di baris tersendiri beserta terjemah Indonesia singkat dan sumber (nama surah & nomor ayat).
-   - Sisipkan hadis yang diyakini shahih/hasan beserta terjemah, perawi, dan kitab sumber (nyatakan jujur jika belum pasti).
+4. Sajikan isi ceramah secara utuh, mengalir alami, ramah, dan **targetkan sekitar 4.500 karakter (sekitar 550–680 kata termasuk teks Arab dan rujukan)** agar **pas 2 halaman kertas F4 (215 × 330 mm)**:
+   - Sisipkan ayat Al-Qur'an berharakat di baris tersendiri beserta terjemah Indonesia singkat dan sumber (nama surah & nomor ayat, misal merujuk kemenag.go.id).
+   - Sisipkan hadis yang diyakini shahih/hasan beserta terjemah, perawi, dan kitab sumber (misal merujuk shamela.ws / turath.io / https://aljam3.com).
    - Alirkan kisah pendukung atau contoh keseharian yang menyentuh, penjelasan membumi, hikmah praktis, dan simpulan hangat.
 5. Tulis **doa penutup dalam teks Arab berharakat lengkap SAJA pada baris tersendiri — JANGAN diterjemahkan ke bahasa Indonesia**.
 6. Akhiri dengan salam penutup dalam **teks Arab berharakat lengkap** pada baris tersendiri:
 وَالسَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ
 7. JANGAN menulis tanggal, lokasi, NIP, nama, atau area tanda tangan di bawah naskah karena aplikasi menyisipkan blok tanda tangan resmi beserta gambar tanda tangan penyuluh secara otomatis.
-8. Bila mencantumkan rujukan kitab/buku/pendapat ulama, tulis 1–3 baris catatan kecil huruf miring di paling bawah (tanpa judul besar) dengan format: *Nama Pengarang, Judul Kitab/Buku, Penerbit, halaman*. **JANGAN mengarang/halusinasi penerbit atau nomor halaman** — bila tidak yakin 100%, tulis secara jujur *(penerbit belum pasti)* atau *(halaman belum pasti)*.`,
+8. Tulis rujukan singkat 2–4 baris huruf miring di paling bawah (tanpa judul besar), diambil dari sumber tepercaya: **kemenag.go.id**, **NU Online (nu.or.id)**, **Fatwa MUI**, **https://aljam3.com**, **shamela.ws**, atau **turath.io**.
+   - Jika penerbit & nomor halaman diketahui pasti, tulis lengkap: *Nama Pengarang, Judul Kitab/Buku, Penerbit, halaman*.
+   - Jika penerbit atau nomor halaman belum pasti, **cukup tulis *Nama Pengarang, Judul Kitab/Buku* atau tautan/situs rujukannya** — JANGAN menulis frasa "penerbit belum pasti" atau "halaman belum pasti", dan JANGAN mengarang nomor halaman, penerbit, atau URL artikel spesifik.`,
 
     kitab: `MODE AKTIF: /KITAB (Analisis Teks Arab & Kitab Turats)
 Parameter kajian:
@@ -184,7 +189,7 @@ Wajib susun dengan urutan heading berikut:
 ## 8. Hikmah Praktis
 (Relevansi bagi kehidupan masyarakat saat ini.)
 ## 9. Referensi Kitab
-(Tulis format: Nama Pengarang, Judul Kitab/Buku, Penerbit, halaman. Jangan mengarang penerbit atau nomor halaman; tulis jujur "belum pasti" bila tidak diketahui pasti.)`,
+(Utamakan sumber kemenag.go.id, NU Online, Fatwa MUI, https://aljam3.com, shamela.ws, dan turath.io. Tulis Nama Pengarang, Judul Kitab/Buku, Penerbit, halaman jika pasti; bila penerbit/halaman belum pasti cukup tulis Pengarang & Judul Kitab atau link/situs rujukannya tanpa menulis "penerbit/halaman belum pasti" dan tanpa mengarang.)`,
 
     flyer: `MODE AKTIF: /FLYER (Desain Flyer Instansi)
 Parameter desain:
