@@ -23,6 +23,8 @@
     background-color: var(--color-paper);
     color: var(--color-ink);
     scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
 
   h1,
