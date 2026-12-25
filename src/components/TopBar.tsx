@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { AppView } from '../types';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface TopBarProps {
   activeView: AppView;
@@ -72,8 +73,11 @@ export function TopBar({
           })}
         </nav>
 
-        {/* Zone 3: Single primary action */}
-        <div className="flex items-center gap-3 shrink-0">
+        {/* Zone 3: Install button & primary action */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          <div className="hidden lg:block">
+            <PWAInstallButton />
+          </div>
           <button
             type="button"
             onClick={() => {
@@ -126,6 +130,9 @@ export function TopBar({
           >
             Produksi Baru
           </button>
+          <div className="pt-1">
+            <PWAInstallButton fullWidth />
+          </div>
         </div>
       )}
     </header>

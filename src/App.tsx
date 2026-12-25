@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArchiveView } from './components/ArchiveView';
 import { GuideView } from './components/GuideView';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { ProfileView } from './components/ProfileView';
 import { StudioWorkspace } from './components/StudioWorkspace';
 import { TopBar } from './components/TopBar';
@@ -189,6 +190,8 @@ export default function App() {
           <p className="italic">“{profile.tagline}”</p>
         </div>
       </footer>
+
+      <OfflineIndicator />
     </div>
   );
 }
