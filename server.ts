@@ -131,7 +131,9 @@ Wajib susun dengan urutan heading berikut:
 ## 10. Editing Guide
 (Transisi, tipografi, color grading hangat, dan pacing.)
 ## 11. Caption Media Sosial
-(Siap unggah dengan identitas ${brandName} — ${unitKerja}.)`,
+(Siap unggah dengan identitas ${brandName} — ${unitKerja}.)
+## 12. Panduan Step-by-Step Pembuatan hingga Jadi
+(Tuliskan urutan langkah praktis bernomor dari awal sampai video siap tayang: 1. siapkan & rekam/generate Voice Over, 2. buat gambar tiap scene dari prompt rasio 9:16, 3. animasikan klip kunci di Google Veo, 4. susun di CapCut/VN mengikuti ritme VO, 5. atur transisi, color grading hangat, dan musik lembut volume 10–15%, 6. pasang subtitle & identitas ${brandName} — ${unitKerja}, 7. cek ulang teks Arab/dalil & audio, 8. ekspor MP4 1080×1920 30fps dan unggah. Sertakan rekomendasi aplikasi gratis/mudah bagi pemula.)`,
 
     ceramah: `MODE AKTIF: /CERAMAH (Naskah Bimbingan dan Penyuluhan)
 Parameter materi (panduan panjang saja, JANGAN dicetak):
@@ -200,7 +202,9 @@ Wajib susun dengan urutan heading berikut:
 ## 7. Prompt Image AI
 (Prompt bahasa Inggris yang detail untuk menghasilkan latar/visual flyer tanpa teks berantakan.)
 ## 8. Caption Publikasi
-(Ramah, resmi, sertakan tagline "${tagline}".)`,
+(Ramah, resmi, sertakan tagline "${tagline}".)
+## 9. Panduan Step-by-Step Pembuatan hingga Jadi
+(Tuliskan urutan langkah praktis bernomor dari nol sampai flyer siap cetak/unggah: 1. generate gambar latar dari Prompt Image AI rasio ${options.rasio || '4:5 Feed Instagram'}, 2. buka Canva/Pixellab/Figma/CorelDRAW & atur ukuran kanvas, 3. pasang latar + lapisan gradasi lembut agar teks terbaca, 4. tempatkan logo ${options.instansi || 'KUA Gumukmas'} secara proporsional, 5. tata headline, isi singkat, font & warna HEX sesuai panduan, 6. rapikan margin aman, kontak, dan tagline, 7. koreksi akhir ejaan/tanggal/dalil, 8. ekspor PNG HD untuk medsos atau PDF 300 DPI untuk cetak lalu publikasikan.)`,
 
     infografis: `MODE AKTIF: /INFOGRAFIS (Konsep Infografis Edukatif)
 Parameter desain:
@@ -218,7 +222,9 @@ Wajib susun dengan urutan heading berikut:
 ## 5. Komposisi Layout
 (Alur baca visual, jarak, dan hirarki tipografi.)
 ## 6. Prompt Desain AI
-(Prompt bahasa Inggris siap pakai untuk membuat ilustrasi/template infografis.)`,
+(Prompt bahasa Inggris siap pakai untuk membuat ilustrasi/template infografis.)
+## 7. Panduan Step-by-Step Pembuatan hingga Jadi
+(Tuliskan urutan langkah praktis bernomor hingga infografis siap pakai: 1. generate elemen/latar bersih dari Prompt Desain AI, 2. siapkan kanvas di Canva/PowerPoint/Piktochart/Figma sesuai format ${options.format || 'Poster Vertikal (1 Halaman)'}, 3. buat grid/pembagian blok bernomor sesuai Struktur Informasi, 4. terapkan palet HEX & tipografi judul/isi, 5. masukkan ikon seragam & teks ringkas per blok, 6. tambahkan alur baca visual & identitas ${brandName} — ${unitKerja}, 7. uji keterbacaan di layar HP dalam 10 detik, 8. ekspor PNG HD/PDF dan bagikan.)`,
 
     penyuluh: `MODE AKTIF: /PENYULUH (Materi Penyuluhan Agama)
 Parameter kegiatan:
@@ -258,7 +264,9 @@ Wajib susun dengan urutan heading berikut:
 ## 4. Subtitle Layar
 ## 5. Caption
 ## 6. Hashtag Pilihan
-(Campuran hashtag edukasi Islam, keluarga, dan lokal Gumukmas/Jember yang relevan.)`,
+(Campuran hashtag edukasi Islam, keluarga, dan lokal Gumukmas/Jember yang relevan.)
+## 7. Panduan Step-by-Step Pembuatan hingga Jadi
+(Tuliskan urutan langkah praktis bernomor dari persiapan sampai tayang: 1. latihan hook 3 detik & atur posisi HP vertikal 9:16 dengan cahaya menghadap wajah, 2. rekam per potongan kalimat sesuai Script Per Detik, 3. potong jeda kosong di CapCut/VN agar ritme mengalir, 4. sisipkan B-roll/teks penegas secukupnya, 5. pasang subtitle rapi di area aman (tidak tertutup tombol layar), 6. tambahkan musik latar pelan (8–12%) & koreksi warna hangat, 7. cek ulang suara, ejaan, dan dalil, 8. ekspor 1080×1920, pilih cover frame jelas, lalu unggah ke Reels/TikTok/Shorts.)`,
 
     siber: `MODE AKTIF: /SIBER (Tim Pengembang SI-Ber IPARI)
 Peran aktif: Product Manager, UI Designer, Database Engineer, dan Programmer Google Apps Script.
@@ -279,7 +287,9 @@ Wajib susun dengan urutan heading berikut:
 ## 7. Prompt Gemini Builder
 (Prompt lanjutan siap salin bila pengguna ingin mengembangkan modul lanjutan.)
 ## 8. Checklist Testing
-(Skenario uji positif, uji validasi error, dan uji hak akses.)`,
+(Skenario uji positif, uji validasi error, dan uji hak akses.)
+## 9. Panduan Step-by-Step Pembuatan hingga Siap Dipublish
+(Tuliskan urutan langkah praktis bernomor dari nol sampai aplikasi SI-Ber IPARI aktif dan siap dipakai/dipublish: 1. buat Google Spreadsheet baru & susun tab beserta header kolom persis sesuai Struktur Database, 2. salin Spreadsheet ID, 3. buka Ekstensi > Apps Script lalu buat file kode (.gs) & HTML (.html) dan tempel kode yang diberikan, 4. isi konfigurasi/Spreadsheet ID & simpan proyek, 5. jalankan fungsi inisialisasi/setup awal dan berikan izin akses Google, 6. uji coba input data, validasi error, serta cek apakah data masuk rapi ke Sheet, 7. Deploy > New Deployment > Web App — atur Execute as "Me" dan Who has access sesuai kebutuhan lalu salin URL Web App publik, 8. bagikan tautan (atau sematkan di Google Sites/menu HP) & simpan catatan pembaruan serta backup rutin Spreadsheet.)`,
 
     tafsir: `MODE AKTIF: /TAFSIR (Analisis Ayat Al-Qur'an)
 Parameter kajian:
@@ -317,7 +327,10 @@ Wajib susun dengan urutan heading berikut:
 
 ## 4. TikTok
 - **Caption** (padat, langsung ke inti pesan)
-- **Hashtag**`,
+- **Hashtag**
+
+## 5. Panduan Step-by-Step Publikasi hingga Tayang
+(Tuliskan urutan langkah praktis bernomor agar paket siap tayang rapi di semua platform: 1. siapkan file media final + cover/thumbnail sesuai rasio tiap platform, 2. cek ulang teks, dalil, identitas ${brandName} — ${unitKerja}, dan keamanan audio/musik, 3. langkah unggah YouTube lengkap (judul, deskripsi, tag, thumbnail, jadwal), 4. langkah unggah Facebook (native upload, caption, lokasi ${lokasi}), 5. langkah unggah Instagram (cover grid, caption, hashtag, alt-text), 6. langkah unggah TikTok (caption ringkas, hashtag, suara), 7. rekomendasi jam tayang efektif & alur interaksi awal dengan audiens secara santun, 8. simpan tautan publikasi ke arsip/laporan kegiatan penyuluhan.)`,
   };
 
   return `${baseRules}\n\n${modeDirectives[mode]}`;

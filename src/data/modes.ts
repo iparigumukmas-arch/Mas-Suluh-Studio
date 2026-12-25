@@ -44,6 +44,7 @@ export const STUDIO_MODES: StudioModeConfig[] = [
       'Musik',
       'Editing guide',
       'Caption media sosial',
+      'Step-by-step pembuatan hingga jadi',
     ],
     placeholder: 'Contoh: Hikmah bersyukur di tengah kesibukan pagi hari untuk pekerja muda dan keluarga...',
     examples: [
@@ -185,6 +186,7 @@ export const STUDIO_MODES: StudioModeConfig[] = [
       'Rekomendasi font',
       'Prompt image AI',
       'Caption publikasi',
+      'Step-by-step pembuatan hingga jadi',
     ],
     placeholder: 'Contoh: Flyer jadwal bimbingan perkawinan calon pengantin di KUA Gumukmas bulan depan...',
     examples: [
@@ -233,6 +235,7 @@ export const STUDIO_MODES: StudioModeConfig[] = [
       'Palet warna',
       'Komposisi layout',
       'Prompt desain AI',
+      'Step-by-step pembuatan hingga jadi',
     ],
     placeholder: 'Contoh: Alur layanan pencatatan nikah di KUA Gumukmas dalam 5 langkah sederhana...',
     examples: [
@@ -317,6 +320,7 @@ export const STUDIO_MODES: StudioModeConfig[] = [
       'Subtitle layar',
       'Caption',
       'Hashtag pilihan',
+      'Step-by-step pembuatan hingga jadi',
     ],
     placeholder: 'Contoh: Pesan singkat 30 detik tentang pentingnya sarapan bersama dan doa pagi di keluarga...',
     examples: [
@@ -396,6 +400,7 @@ export const STUDIO_MODES: StudioModeConfig[] = [
       'Facebook: Caption edukatif',
       'Instagram: Caption visual',
       'TikTok: Caption & hashtag',
+      'Step-by-step publikasi hingga tayang',
     ],
     placeholder: 'Tempel ringkasan materi atau topik yang siap dipublikasikan ke semua kanal...',
     examples: [
@@ -435,6 +440,7 @@ export const STUDIO_MODES: StudioModeConfig[] = [
       'Kode Google Apps Script',
       'Prompt Gemini Builder',
       'Checklist testing',
+      'Step-by-step pembuatan hingga siap publish',
     ],
     placeholder: 'Contoh: Modul pelaporan kegiatan penyuluhan bulanan terhubung otomatis ke Google Sheet...',
     examples: [
