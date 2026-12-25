@@ -53,7 +53,7 @@ export async function exportElementToPdf({
     wrapper.style.background = '#FFFFFF';
     wrapper.style.color = '#1F1C18';
     wrapper.style.fontFamily = '"Plus Jakarta Sans", system-ui, sans-serif';
-    wrapper.style.padding = '0';
+    wrapper.style.padding = '0 0 8px 0';
     wrapper.style.margin = '0';
     wrapper.style.boxSizing = 'border-box';
     wrapper.style.zIndex = '-1';
@@ -61,6 +61,7 @@ export async function exportElementToPdf({
     // Only prepend fallback header if NOT ceramah (ceramah already renders its own green block header)
     if (mode === 'penyuluh') {
       const header = document.createElement('div');
+      header.setAttribute('data-pdf-atomic', 'true');
       header.style.backgroundColor = '#143A2F';
       header.style.color = '#FFFFFF';
       header.style.textAlign = 'center';
@@ -74,6 +75,7 @@ export async function exportElementToPdf({
       wrapper.appendChild(header);
     } else if (!isCeramah) {
       const header = document.createElement('div');
+      header.setAttribute('data-pdf-atomic', 'true');
       header.style.display = 'flex';
       header.style.justifyContent = 'space-between';
       header.style.alignItems = 'baseline';
@@ -171,20 +173,190 @@ export async function exportElementToPdf({
     return wrapper;
   };
 
+  const waitForImagesAndLayout = async (wrapper: HTMLElement) => {
+    const imgs = Array.from(wrapper.querySelectorAll<HTMLImageElement>('img'));
+    await Promise.all(
+      imgs.map(async (img) => {
+        if (!img.complete) {
+          await new Promise<void>((resolve) => {
+            img.addEventListener('load', () => resolve(), { once: true });
+            img.addEventListener('error', () => resolve(), { once: true });
+          });
+        }
+        if (typeof img.decode === 'function') {
+          await img.decode().catch(() => undefined);
+        }
+      })
+    );
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve(undefined))));
+  };
+
   const computeSlices = (wrapper: HTMLElement, totalCssHeight: number) => {
     const wrapperRect = wrapper.getBoundingClientRect();
-    const safeBreakYs = new Set<number>([0]);
-    const blocks = wrapper.querySelectorAll<HTMLElement>(
-      'h1, h2, h3, p, li, tr, blockquote, pre, hr, [data-signature-block], [data-ceramah-kop], [data-ceramah-identity], .idaps-prose > *'
-    );
-    blocks.forEach((b) => {
-      const r = b.getBoundingClientRect();
-      const top = Math.round(r.top - wrapperRect.top);
-      const bottom = Math.round(r.bottom - wrapperRect.top);
-      if (top > 0) safeBreakYs.add(top);
-      if (bottom > 0) safeBreakYs.add(bottom);
+
+    // Elements that MUST stay intact on one page (never split internally)
+    const atomicSelectors = [
+      '[data-pdf-atomic]',
+      '.break-inside-avoid',
+      '[data-signature-block]',
+      '[data-ceramah-kop]',
+      '[data-ceramah-identity]',
+      'img',
+      'svg',
+      'p[dir="rtl"]',
+      'li[dir="rtl"]',
+      '[dir="rtl"]',
+      'tr',
+      'thead',
+      'h1',
+      'h2',
+      'h3',
+      'blockquote',
+      'pre',
+      'hr',
+      'figure',
+    ].join(', ');
+
+    interface Span {
+      top: number;
+      bottom: number;
+      pad: number;
+    }
+
+    const atomicNodes = Array.from(wrapper.querySelectorAll<HTMLElement>(atomicSelectors));
+    const atomicSet = new Set<HTMLElement>(atomicNodes);
+
+    const isInsideAtomic = (el: HTMLElement): boolean => {
+      let cur = el.parentElement;
+      while (cur && cur !== wrapper) {
+        if (atomicSet.has(cur)) return true;
+        cur = cur.parentElement;
+      }
+      return false;
+    };
+
+    const topLevelAtomics = atomicNodes.filter((el) => !isInsideAtomic(el));
+
+    // Only keep spans that can actually fit on a single page; oversized blocks gracefully fall back to line breaks
+    const forbiddenSpans: Span[] = [];
+    const safeRanges: Array<{ start: number; end: number }> = [];
+
+    const registerAtomic = (el: HTMLElement, extraPad: number) => {
+      const r = el.getBoundingClientRect();
+      const top = r.top - wrapperRect.top;
+      const bottom = r.bottom - wrapperRect.top;
+      const height = bottom - top;
+      if (height <= 0) return;
+
+      if (height < cssPageHeight - 16) {
+        forbiddenSpans.push({
+          top: Math.max(0, top - extraPad),
+          bottom: Math.min(totalCssHeight, bottom + extraPad),
+          pad: extraPad,
+        });
+      }
+    };
+
+    topLevelAtomics.forEach((el) => {
+      const isArabic =
+        el.getAttribute('dir') === 'rtl' ||
+        el.classList.contains('font-arabic') ||
+        Boolean(el.querySelector('[dir="rtl"]'));
+      const isSignature = el.hasAttribute('data-signature-block');
+      // Add extra breathing pad for Arabic harakat/tashkeel and signature block
+      const pad = isArabic ? 4 : isSignature ? 6 : 2;
+      registerAtomic(el, pad);
     });
-    const sortedBreaks = Array.from(safeBreakYs).sort((a, b) => a - b);
+
+    // Also forbid slicing through individual lines of non-atomic paragraphs / list items
+    const textContainers = Array.from(wrapper.querySelectorAll<HTMLElement>('p, li'));
+    textContainers.forEach((container) => {
+      if (atomicSet.has(container) || isInsideAtomic(container)) return;
+      const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+      let node: Node | null;
+      while ((node = walker.nextNode())) {
+        if (!node.textContent?.trim()) continue;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        const rects = Array.from(range.getClientRects());
+        rects.forEach((rect) => {
+          if (rect.height < 4 || rect.width < 1) return;
+          const top = rect.top - wrapperRect.top;
+          const bottom = rect.bottom - wrapperRect.top;
+          if (bottom - top < cssPageHeight - 20) {
+            forbiddenSpans.push({
+              top: Math.max(0, top - 1),
+              bottom: Math.min(totalCssHeight, bottom + 1),
+              pad: 1,
+            });
+          }
+        });
+      }
+    });
+
+    // Keep headings glued to the first element right after them (prevent orphan headings)
+    const headings = Array.from(wrapper.querySelectorAll<HTMLElement>('h1, h2, h3'));
+    headings.forEach((h) => {
+      if (isInsideAtomic(h)) return;
+      const next = h.nextElementSibling as HTMLElement | null;
+      if (!next) return;
+      const hRect = h.getBoundingClientRect();
+      const nRect = next.getBoundingClientRect();
+      const top = hRect.top - wrapperRect.top;
+      const nextBottom = nRect.bottom - wrapperRect.top;
+      // Glue heading to a short next element (or at least first 48px of a tall paragraph)
+      const glueEnd =
+        nextBottom - top < cssPageHeight * 0.65
+          ? nextBottom
+          : Math.min(nextBottom, nRect.top - wrapperRect.top + 48);
+      if (glueEnd > top && glueEnd - top < cssPageHeight - 16) {
+        forbiddenSpans.push({
+          top: Math.max(0, top - 2),
+          bottom: Math.min(totalCssHeight, glueEnd + 2),
+          pad: 2,
+        });
+      }
+    });
+
+    // Merge overlapping forbidden spans so gaps between them are guaranteed 100% clean whitespace
+    const sorted = forbiddenSpans.sort((a, b) => a.top - b.top);
+    const merged: Array<{ top: number; bottom: number }> = [];
+    for (const span of sorted) {
+      const last = merged[merged.length - 1];
+      if (!last || span.top > last.bottom + 0.5) {
+        merged.push({ top: span.top, bottom: span.bottom });
+      } else {
+        last.bottom = Math.max(last.bottom, span.bottom);
+      }
+    }
+
+    // Extract clean whitespace bands between atomic/line spans
+    let prevBottom = 0;
+    for (const span of merged) {
+      if (span.top > prevBottom + 0.5) {
+        safeRanges.push({ start: prevBottom, end: span.top });
+      }
+      prevBottom = Math.max(prevBottom, span.bottom);
+    }
+    if (totalCssHeight > prevBottom + 0.5) {
+      safeRanges.push({ start: prevBottom, end: totalCssHeight });
+    }
+
+    // Prefer exact midpoints inside safe whitespace gaps (zero border slivers or clipped harakat)
+    const candidateYs: number[] = [];
+    for (const gap of safeRanges) {
+      if (gap.end <= gap.start) continue;
+      const mid = Math.round((gap.start + gap.end) / 2);
+      if (mid > 0 && mid < totalCssHeight) {
+        candidateYs.push(mid);
+      }
+      // For very tall whitespace gaps, also allow cutting near bottom edge of gap
+      if (gap.end - gap.start > 16) {
+        const lower = Math.floor(gap.end - 3);
+        if (lower > mid) candidateYs.push(lower);
+      }
+    }
+    candidateYs.sort((a, b) => a - b);
 
     const sliceRanges: Array<{ startCss: number; endCss: number }> = [];
     let cursorCss = 0;
@@ -196,13 +368,36 @@ export async function exportElementToPdf({
         break;
       }
 
-      const minAcceptable = cursorCss + cssPageHeight * 0.55;
+      // First try a comfortable break in [55%, 100%] of the page height
       let chosen = -1;
-      for (let i = sortedBreaks.length - 1; i >= 0; i--) {
-        const y = sortedBreaks[i];
-        if (y <= maxEnd && y >= minAcceptable) {
+      for (let i = candidateYs.length - 1; i >= 0; i--) {
+        const y = candidateYs[i];
+        if (y <= maxEnd && y >= cursorCss + cssPageHeight * 0.55) {
           chosen = y;
           break;
+        }
+      }
+
+      // If an indivisible tall block (e.g. signature block or Arabic doa) crosses maxEnd,
+      // step further back down to [20%, 55%] so the ENTIRE block moves cleanly to the next page!
+      if (chosen <= cursorCss) {
+        for (let i = candidateYs.length - 1; i >= 0; i--) {
+          const y = candidateYs[i];
+          if (y <= maxEnd && y >= cursorCss + cssPageHeight * 0.2) {
+            chosen = y;
+            break;
+          }
+        }
+      }
+
+      // Absolute last resort: any safe whitespace break strictly after cursorCss
+      if (chosen <= cursorCss) {
+        for (let i = candidateYs.length - 1; i >= 0; i--) {
+          const y = candidateYs[i];
+          if (y <= maxEnd && y > cursorCss + 8) {
+            chosen = y;
+            break;
+          }
         }
       }
 
@@ -217,22 +412,24 @@ export async function exportElementToPdf({
   let activeWrapper: HTMLElement | null = null;
   try {
     // Pick the cleanest density tier so /ceramah fits cleanly within 2 F4 pages
+    // using actual slice count (not just raw scrollHeight) so signature & Arabic blocks never push onto page 3
     let chosenCompact = 0;
     if (isCeramah) {
       for (const tier of [0, 1, 2, 3]) {
         const testWrapper = buildWrapper(tier);
-        await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
+        await waitForImagesAndLayout(testWrapper);
         const estHeight = testWrapper.scrollHeight;
+        const estSlices = computeSlices(testWrapper, estHeight);
         document.body.removeChild(testWrapper);
         chosenCompact = tier;
-        if (estHeight <= cssPageHeight * 2 - 4) {
+        if (estSlices.length <= 2) {
           break;
         }
       }
     }
 
     activeWrapper = buildWrapper(chosenCompact);
-    await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
+    await waitForImagesAndLayout(activeWrapper);
 
     const scale = 2;
     const canvas = await html2canvas(activeWrapper, {
@@ -259,8 +456,9 @@ export async function exportElementToPdf({
     sliceRanges.forEach((slice, idx) => {
       if (idx > 0) pdf.addPage();
 
-      const sy = Math.round(slice.startCss * scale);
-      const sh = Math.max(1, Math.round((slice.endCss - slice.startCss) * scale));
+      const sy = Math.max(0, Math.round(slice.startCss * scale));
+      const maxSh = canvas.height - sy;
+      const sh = Math.max(1, Math.min(maxSh, Math.round((slice.endCss - slice.startCss) * scale)));
 
       const pageCanvas = document.createElement('canvas');
       pageCanvas.width = canvas.width;

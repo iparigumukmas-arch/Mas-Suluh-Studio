@@ -50,7 +50,7 @@ function CodeBlock({ children, className }: CodeBlockProps) {
   };
 
   return (
-    <div className="my-5 rounded-lg border border-[#E4DFD5] bg-[#1C2421] text-[#F2EEE7] overflow-hidden">
+    <div className="my-5 rounded-lg border border-[#E4DFD5] bg-[#1C2421] text-[#F2EEE7] overflow-hidden break-inside-avoid">
       <div className="flex items-center justify-between px-4 py-2 border-b border-white/10 text-xs text-[#C6BFAF]">
         <span className="font-mono">{language}</span>
         <button
@@ -100,7 +100,7 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
               return (
                 <p
                   dir="rtl"
-                  className="font-arabic text-[26px] sm:text-[29px] text-[#143A2F] text-right bg-[#F8F6F1] border border-[#E4DFD5] rounded-lg px-6 py-5 my-5"
+                  className="font-arabic text-[26px] sm:text-[29px] text-[#143A2F] text-right bg-[#F8F6F1] border border-[#E4DFD5] rounded-lg px-6 py-5 my-5 break-inside-avoid"
                 >
                   {children}
                 </p>
@@ -118,7 +118,7 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
             const plain = extractText(children).trim();
             if (isPredominantlyArabic(plain)) {
               return (
-                <li dir="rtl" className="font-arabic text-[22px] text-[#143A2F] text-right py-1">
+                <li dir="rtl" className="font-arabic text-[22px] text-[#143A2F] text-right py-1 break-inside-avoid">
                   {children}
                 </li>
               );
@@ -126,7 +126,7 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
             return <li className="leading-[1.7]">{children}</li>;
           },
           blockquote: ({ children }) => (
-            <blockquote className="my-5 py-4 px-6 border-y border-[#E4DFD5] bg-[#F8F6F1] text-[#3B352D] italic">
+            <blockquote className="my-5 py-4 px-6 border-y border-[#E4DFD5] bg-[#F8F6F1] text-[#3B352D] italic break-inside-avoid">
               {children}
             </blockquote>
           ),

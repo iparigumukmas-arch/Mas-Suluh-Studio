@@ -134,6 +134,37 @@
     background: #ffffff !important;
     max-width: none !important;
   }
+
+  /* Prevent cutting images, Arabic text blocks, tables, and signature blocks across pages */
+  [data-signature-block],
+  [data-ceramah-kop],
+  [data-ceramah-identity],
+  [dir='rtl'],
+  p[dir='rtl'],
+  li[dir='rtl'],
+  img,
+  svg,
+  figure,
+  blockquote,
+  pre,
+  tr,
+  thead {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  p,
+  li {
+    orphans: 3;
+    widows: 3;
+  }
 }
 
 .print-only {

@@ -78,7 +78,7 @@ export function CeramahDocument({
       {/* Kop hijau sederhana sesuai format resmi */}
       <div
         data-ceramah-kop="true"
-        className="bg-[#143A2F] text-[#FFFFFF] text-center py-2.5 px-4 mb-5"
+        className="bg-[#143A2F] text-[#FFFFFF] text-center py-2.5 px-4 mb-5 break-inside-avoid"
         style={{
           backgroundColor: '#143A2F',
           color: '#FFFFFF',
@@ -93,7 +93,7 @@ export function CeramahDocument({
 
       {/* Judul / Tema rata tengah */}
       {title && (
-        <h1 className="text-center font-display text-[22px] sm:text-[26px] font-bold text-[#143A2F] leading-tight mb-5 px-2">
+        <h1 className="text-center font-display text-[22px] sm:text-[26px] font-bold text-[#143A2F] leading-tight mb-5 px-2 break-after-avoid">
           {title}
         </h1>
       )}
@@ -101,7 +101,7 @@ export function CeramahDocument({
       {/* Identitas rata kiri dengan titik dua lurus sempurna */}
       <table
         data-ceramah-identity="true"
-        className="w-full text-[13.5px] leading-[1.6] mb-5 border-collapse"
+        className="w-full text-[13.5px] leading-[1.6] mb-5 border-collapse break-inside-avoid"
       >
         <tbody>
           {identityRows.map((row) => (
