@@ -7,6 +7,7 @@ import {
   Download,
   FileDown,
   Loader2,
+  Pencil,
   Printer,
   RotateCcw,
   Send,
@@ -16,6 +17,7 @@ import {
 } from 'lucide-react';
 import {
   detectModeFromCommand,
+  getPenyuluhHeaderTitle,
   MODE_GROUPS,
   MODE_MAP,
   STUDIO_IMAGES,
@@ -70,6 +72,7 @@ export function StudioWorkspace({
   const [copied, setCopied] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
   const [initialBrief, setInitialBrief] = useState('');
   const abortRef = useRef<AbortController | null>(null);
@@ -99,6 +102,10 @@ export function StudioWorkspace({
     setJustSaved(isArchivedCurrent);
   }, [isArchivedCurrent]);
 
+  useEffect(() => {
+    setIsEditing(false);
+  }, [activeMode]);
+
   const handlePromptInput = (value: string) => {
     const detected = detectModeFromCommand(value);
     if (detected.mode && detected.mode !== activeMode) {
@@ -126,6 +133,7 @@ export function StudioWorkspace({
 
     setErrorText(null);
     setJustSaved(false);
+    setIsEditing(false);
     if (priorMessages.length === 0) {
       setInitialBrief(trimmed);
     }
@@ -258,7 +266,22 @@ export function StudioWorkspace({
       onModeChange(detected.mode);
     }
     if (!cleanedPrompt.trim()) {
-      setErrorText('Mohon tuliskan topik, ayat, teks Arab, atau kebutuhan materi terlebih dahulu.');
+      const namaKegiatan = (options.namaKegiatan || '').trim();
+      if (targetMode === 'penyuluh' && namaKegiatan) {
+        const docLabel = getPenyuluhHeaderTitle(options.jenisDokumen);
+        void runGeneration(
+          `Susun ${docLabel.toLowerCase()} untuk kegiatan "${namaKegiatan}".`,
+          targetMode,
+          [],
+          false
+        );
+        return;
+      }
+      setErrorText(
+        targetMode === 'penyuluh'
+          ? 'Mohon isi Nama Kegiatan atau tuliskan arahan kegiatan terlebih dahulu.'
+          : 'Mohon tuliskan topik, ayat, teks Arab, atau kebutuhan materi terlebih dahulu.'
+      );
       return;
     }
     void runGeneration(cleanedPrompt, targetMode, [], false);
@@ -295,8 +318,23 @@ export function StudioWorkspace({
     setJustSaved(true);
   };
 
+  const handleUpdateLatestAssistant = (nextContent: string) => {
+    const idx = [...messages].map((m) => m.role).lastIndexOf('assistant');
+    if (idx < 0) return;
+    const updated = messages.map((m, i) => (i === idx ? { ...m, content: nextContent } : m));
+    onMessagesChange(updated);
+    setJustSaved(false);
+  };
+
   const handleExportPdf = async () => {
-    if (!latestAssistant?.content || !outputContentRef.current || isExportingPdf) return;
+    if (!latestAssistant?.content || isExportingPdf) return;
+    if (isEditing) {
+      setIsEditing(false);
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve(undefined)))
+      );
+    }
+    if (!outputContentRef.current) return;
     setActionNotice(null);
     setIsExportingPdf(true);
     try {
@@ -309,6 +347,10 @@ export function StudioWorkspace({
         title,
         mode: activeMode,
         profile,
+        docHeading:
+          activeMode === 'penyuluh'
+            ? getPenyuluhHeaderTitle(options.jenisDokumen)
+            : undefined,
       });
       setActionNotice('File PDF berhasil disiapkan dan diunduh.');
       window.setTimeout(() => setActionNotice(null), 3500);
@@ -320,8 +362,14 @@ export function StudioWorkspace({
     }
   };
 
-  const handlePrint = () => {
+  const handlePrint = async () => {
     setActionNotice(null);
+    if (isEditing) {
+      setIsEditing(false);
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve(undefined)))
+      );
+    }
     const inIframe = window.self !== window.top;
     try {
       window.print();
@@ -507,7 +555,10 @@ export function StudioWorkspace({
               {hasOutput && (
                 <button
                   type="button"
-                  onClick={onResetSession}
+                  onClick={() => {
+                    setIsEditing(false);
+                    onResetSession();
+                  }}
                   disabled={isStreaming}
                   className="self-start inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#635C52] border border-[#E4DFD5] rounded-lg hover:bg-[#F0ECE3] transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
                 >
@@ -719,7 +770,7 @@ export function StudioWorkspace({
                   }}
                 >
                   <p className="text-[14px] font-bold tracking-[0.06em] uppercase">
-                    NASKAH BIMBINGAN DAN PENYULUHAN
+                    {getPenyuluhHeaderTitle(options.jenisDokumen)}
                   </p>
                 </div>
               )}
@@ -737,6 +788,19 @@ export function StudioWorkspace({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsEditing((prev) => !prev)}
+                    disabled={!latestAssistant?.content || isStreaming}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border transition-colors disabled:opacity-50 cursor-pointer whitespace-nowrap ${
+                      isEditing
+                        ? 'bg-[#EAF1EE] border-[#143A2F] text-[#143A2F]'
+                        : 'bg-white border-[#E4DFD5] text-[#24211D] hover:bg-[#F0ECE3]'
+                    }`}
+                  >
+                    {isEditing ? <Check className="w-3.5 h-3.5" /> : <Pencil className="w-3.5 h-3.5" />}
+                    <span>{isEditing ? 'Selesai Edit' : 'Edit'}</span>
+                  </button>
                   <button
                     type="button"
                     onClick={handleCopyOutput}
@@ -834,7 +898,22 @@ export function StudioWorkspace({
                       className={`max-w-3xl ${isLatestAssistant ? '' : 'no-print'}`}
                     >
                       {msg.content ? (
-                        activeMode === 'ceramah' && isLatestAssistant ? (
+                        isLatestAssistant && isEditing ? (
+                          <div className="no-print space-y-2.5">
+                            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#635C52]">
+                              <span>
+                                Edit teks materi di bawah ini. Perubahan langsung diterapkan ke pratinjau, Unduh PDF, Cetak, dan Simpan Arsip.
+                              </span>
+                            </div>
+                            <textarea
+                              aria-label="Editor naskah materi"
+                              value={msg.content}
+                              onChange={(e) => handleUpdateLatestAssistant(e.target.value)}
+                              rows={22}
+                              className="w-full px-4 py-3 text-[14px] leading-relaxed font-mono bg-[#F8F6F1] border border-[#D8D1C4] rounded-lg text-[#24211D] focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#143A2F]/20 focus:border-[#143A2F] resize-y"
+                            />
+                          </div>
+                        ) : activeMode === 'ceramah' && isLatestAssistant ? (
                           <CeramahDocument
                             content={msg.content}
                             profile={profile}

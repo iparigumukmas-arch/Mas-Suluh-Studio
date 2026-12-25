@@ -100,7 +100,7 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
               return (
                 <p
                   dir="rtl"
-                  className="font-arabic text-[26px] sm:text-[29px] text-[#143A2F] text-right bg-[#F8F6F1] border border-[#E4DFD5] rounded-lg px-6 py-5 my-5 break-inside-avoid"
+                  className="font-arabic text-[12pt] text-[#1F1C18] text-right leading-[2.05] py-1 my-3 break-inside-avoid"
                 >
                   {children}
                 </p>
@@ -118,7 +118,7 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
             const plain = extractText(children).trim();
             if (isPredominantlyArabic(plain)) {
               return (
-                <li dir="rtl" className="font-arabic text-[22px] text-[#143A2F] text-right py-1 break-inside-avoid">
+                <li dir="rtl" className="font-arabic text-[12pt] text-[#1F1C18] text-right leading-[2] py-0.5 break-inside-avoid">
                   {children}
                 </li>
               );
@@ -155,7 +155,7 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
                 dir={arabicCell ? 'rtl' : undefined}
                 className={`px-4 py-3 border-b border-[#EBE6DC] align-top ${
                   arabicCell
-                    ? 'font-arabic text-[20px] text-[#143A2F] text-right'
+                    ? 'font-arabic text-[12pt] text-[#1F1C18] text-right leading-[1.95]'
                     : 'text-[#2D2924] tabular-nums'
                 }`}
               >

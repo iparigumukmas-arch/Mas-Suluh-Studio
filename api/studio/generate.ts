@@ -237,19 +237,97 @@ Wajib susun dengan urutan heading berikut:
 ## 7. Panduan Step-by-Step Pembuatan hingga Jadi
 (Tuliskan urutan langkah praktis bernomor hingga infografis siap pakai: 1. generate elemen/latar bersih dari Prompt Desain AI, 2. siapkan kanvas di Canva/PowerPoint/Piktochart/Figma sesuai format ${options.format || 'Poster Vertikal (1 Halaman)'}, 3. buat grid/pembagian blok bernomor sesuai Struktur Informasi, 4. terapkan palet HEX & tipografi judul/isi, 5. masukkan ikon seragam & teks ringkas per blok, 6. tambahkan alur baca visual & identitas ${brandName} — ${unitKerja}, 7. uji keterbacaan di layar HP dalam 10 detik, 8. ekspor PNG HD/PDF dan bagikan.)`,
 
-    penyuluh: `MODE AKTIF: /PENYULUH (Materi Penyuluhan Agama)
-Parameter kegiatan:
-- Unit kerja: ${unitKerja}
-- Nama penyuluh: ${namaPenyuluh} (NIP: ${nipPenyuluh})
-- Kelompok sasaran: ${options.sasaran || 'Masyarakat Umum'}
-- Alokasi waktu: ${options.durasi || '60 menit'}
+    penyuluh: (() => {
+      const jenis = String(options.jenisDokumen || 'materi');
+      const namaKegiatan = (options.namaKegiatan || '').trim();
+      const tanggalFormatted = formatTanggalIndonesia(options.tanggal);
+      const waktu = (options.waktu || '').trim();
+      const tempat = (options.tempat || '').trim();
+      const narasumber = (options.narasumber || namaPenyuluh).trim();
+      const peserta = (options.sasaran || 'Masyarakat Umum').trim();
+      const durasi = (options.durasi || '60 menit').trim();
+
+      const sharedMeta = `Data kegiatan resmi (WAJIB dipakai persis sesuai inputan pengguna, jangan diubah/dikarang):
+- Nama Kegiatan: ${namaKegiatan || '(sesuaikan secara natural dengan topik pengguna)'}
+- Hari/Tanggal: ${tanggalFormatted}
+- Waktu: ${waktu || '(cantumkan slot yang sesuai alokasi waktu atau tulis "..." untuk dilengkapi)'}
+- Tempat: ${tempat || '(tulis "..." atau sesuai konteks pengguna)'}
+- Narasumber: ${narasumber}
+- Peserta / Sasaran: ${peserta}
+- Alokasi Waktu: ${durasi}
+- Unit Kerja / Penyelenggara: ${unitKerja}
+- Penyusun / Penyuluh: ${namaPenyuluh} (NIP: ${nipPenyuluh})
+- Lokasi: ${lokasi}
+
+ATURAN UMUM DOKUMEN /PENYULUH:
+- JANGAN membuat blok tanda tangan manual, NIP, atau lokasi/tanggal di paling bawah karena aplikasi menyisipkan blok tanda tangan resmi beserta gambar tanda tangan penyuluh secara otomatis.`;
+
+      if (jenis === 'proposal') {
+        return `MODE AKTIF: /PENYULUH — PROPOSAL KEGIATAN
+${sharedMeta}
+
+Wajib susun Proposal Kegiatan resmi bergaya instansi Kemenag / KUA dengan urutan heading:
+# Proposal Kegiatan${namaKegiatan ? `: ${namaKegiatan}` : ''}
+## A. Latar Belakang
+## B. Dasar Pelaksanaan & Landasan Agama
+(Cantumkan landasan ayat Al-Qur'an/hadis yang relevan beserta sumber jelas; jangan mengarang nomor surat/regulasi yang belum pasti.)
+## C. Tujuan Kegiatan
+## D. Nama, Waktu, dan Tempat Pelaksanaan
+(Sajikan tabel Markdown rapi memuat: Nama Kegiatan, Hari/Tanggal, Waktu, Tempat, dan Alokasi Waktu persis sesuai data di atas.)
+## E. Narasumber dan Peserta
+(Cantumkan Narasumber dan Peserta/Sasaran persis sesuai data di atas.)
+## F. Susunan Acara (Rundown)
+(Gunakan tabel Markdown: Waktu | Acara | Pengisi / Narasumber | Keterangan sesuai alokasi ${durasi}.)
+## G. Estimasi Rencana Anggaran Biaya (RAB)
+(Sajikan contoh tabel sederhana yang realistis & siap disesuaikan: No | Uraian Kebutuhan | Volume | Satuan Estimasi | Jumlah.)
+## H. Penutup
+(Santun, profesional, dan mengajak dukungan/partisipasi pihak terkait.)`;
+      }
+
+      if (jenis === 'laporan') {
+        return `MODE AKTIF: /PENYULUH — LAPORAN KEGIATAN
+${sharedMeta}
+
+Wajib susun Laporan Kegiatan resmi bergaya instansi Kemenag / KUA dengan urutan heading:
+# Laporan Kegiatan${namaKegiatan ? `: ${namaKegiatan}` : ''}
+## A. Latar Belakang & Dasar Pelaksanaan
+## B. Identitas Pelaksanaan Kegiatan
+(Gunakan tabel Markdown rapi berisi: Nama Kegiatan | Hari/Tanggal | Waktu | Tempat | Narasumber | Peserta / Sasaran | Penyelenggara — persis sesuai inputan di atas.)
+## C. Tujuan Kegiatan
+## D. Ringkasan Pelaksanaan & Pokok Materi
+(Uraikan jalannya acara secara runtut dan objektif, termasuk pokok materi yang disampaikan serta dalil pendukung bila relevan.)
+## E. Hasil, Partisipasi & Respons Peserta
+(Gambarkan antusiasme, poin diskusi/tanya jawab, dan capaian indikator kegiatan tanpa mengarang angka spesifik yang tidak diberikan pengguna — gunakan tanda "[isi jumlah]" bila perlu.)
+## F. Kendala & Tindak Lanjut
+## G. Penutup & Lampiran
+(Sertakan daftar checklist lampiran: Daftar Hadir, Foto Dokumentasi, Materi/Paparan, dan Berita Acara Kegiatan.)`;
+      }
+
+      if (jenis === 'berita_acara') {
+        return `MODE AKTIF: /PENYULUH — BERITA ACARA KEGIATAN
+${sharedMeta}
+
+Wajib susun Berita Acara Kegiatan resmi bergaya instansi Kemenag / KUA dengan urutan berikut:
+# Berita Acara Kegiatan${namaKegiatan ? `: ${namaKegiatan}` : ''}
+Paragraf pembuka resmi formal: "Pada hari ini, ..., tanggal ${tanggalFormatted}${waktu ? `, pukul ${waktu}` : ''}, bertempat di ${tempat || '...'}, telah dilaksanakan kegiatan **${namaKegiatan || '(sesuai topik)'}** yang diselenggarakan oleh ${unitKerja}..."
+## Data Pelaksanaan Kegiatan
+(Gunakan tabel Markdown rapi: Nama Kegiatan | Hari/Tanggal | Waktu | Tempat | Narasumber | Peserta / Sasaran | Penyelenggara — tepat sesuai data di atas.)
+## Uraian Jalannya & Hasil Kegiatan
+(Jelaskan secara ringkas, objektif, dan resmi: rangkaian kegiatan, pokok bahasan dari narasumber, tanggapan/tanya jawab peserta, dan kesimpulan akhir.)
+## Penutup
+("Demikian Berita Acara Kegiatan ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya." — jangan buat kolom tanda tangan manual karena aplikasi menampilkan blok tanda tangan resmi otomatis.)`;
+      }
+
+      return `MODE AKTIF: /PENYULUH (Materi Penyuluhan Agama)
+${sharedMeta}
 
 Wajib susun dengan urutan heading berikut:
 ## 1. Identitas Kegiatan
+(Gunakan tabel Markdown rapi memuat Nama Kegiatan, Hari/Tanggal, Waktu, Tempat, Narasumber, Peserta/Sasaran, Alokasi Waktu, dan Unit Kerja.)
 ## 2. Tujuan Penyuluhan
 ## 3. Profil Sasaran
 ## 4. Materi Inti
-(Runtut sesuai alokasi waktu ${options.durasi || '60 menit'}, bahasa dialogis dan membumi.)
+(Runtut sesuai alokasi waktu ${durasi}, bahasa dialogis dan membumi.)
 ## 5. Dalil Pendukung
 (Pisahkan jelas Ayat Al-Qur'an, Hadis, dan Pendapat Ulama beserta sumbernya.)
 ## 6. Metode Penyampaian
@@ -259,7 +337,8 @@ Wajib susun dengan urutan heading berikut:
 ## 8. Panduan Tanya Jawab
 (Sertakan 3–4 contoh pertanyaan yang sering muncul beserta jawaban santun.)
 ## 9. Evaluasi Kegiatan
-(Indikator keberhasilan dan pertanyaan refleksi singkat bagi peserta.)`,
+(Indikator keberhasilan dan pertanyaan refleksi singkat bagi peserta.)`;
+    })(),
 
     reels: `MODE AKTIF: /REELS (Konten Video Pendek 9:16)
 Parameter produksi:

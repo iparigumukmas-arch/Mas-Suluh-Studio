@@ -82,13 +82,17 @@
 }
 
 .ceramah-body .idaps-prose p[dir='rtl'] {
-  font-size: 21px;
-  line-height: 1.95;
-  padding: 0.75rem 1rem;
-  margin-top: 0.85rem;
-  margin-bottom: 0.85rem;
-  background-color: #fbfaf7;
+  font-family: var(--font-arabic);
+  font-size: 12pt;
+  line-height: 2;
+  padding: 0.25rem 0;
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+  background-color: transparent;
+  border: none;
+  border-radius: 0;
   text-align: right;
+  color: #1f1c18;
 }
 
 .ceramah-body .idaps-prose > * + * {

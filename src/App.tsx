@@ -14,6 +14,7 @@ import {
   StudioModeId,
 } from './types';
 import {
+  extractDocumentTitle,
   loadArchive,
   loadProfile,
   saveArchive,
@@ -89,6 +90,20 @@ export default function App() {
     setArchive((prev) => prev.filter((item) => item.id !== id));
   };
 
+  const handleUpdateArchiveItem = (id: string, nextContent: string) => {
+    setArchive((prev) =>
+      prev.map((item) =>
+        item.id === id
+          ? {
+              ...item,
+              content: nextContent,
+              title: extractDocumentTitle(nextContent, item.title),
+            }
+          : item
+      )
+    );
+  };
+
   const handleOpenInStudio = (item: SavedProduction) => {
     setActiveMode(item.mode);
     setOptionsByMode((prev) => ({
@@ -159,6 +174,7 @@ export default function App() {
             items={archive}
             profile={profile}
             onDelete={handleDeleteArchive}
+            onUpdateItem={handleUpdateArchiveItem}
             onOpenInStudio={handleOpenInStudio}
             onStartNew={handleNewProduction}
           />

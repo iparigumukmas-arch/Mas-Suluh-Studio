@@ -6,11 +6,12 @@ import {
   Download,
   FileDown,
   Loader2,
+  Pencil,
   Printer,
   Search,
   Trash2,
 } from 'lucide-react';
-import { MODE_MAP, STUDIO_MODES } from '../data/modes';
+import { MODE_MAP, STUDIO_MODES, getPenyuluhHeaderTitle } from '../data/modes';
 import { PenyuluhProfile, SavedProduction, StudioModeId } from '../types';
 import { exportElementToPdf } from '../utils/pdf';
 import { downloadMarkdownFile, slugifyFilename } from '../utils/storage';
@@ -22,6 +23,7 @@ interface ArchiveViewProps {
   items: SavedProduction[];
   profile: PenyuluhProfile;
   onDelete: (id: string) => void;
+  onUpdateItem: (id: string, nextContent: string) => void;
   onOpenInStudio: (item: SavedProduction) => void;
   onStartNew: () => void;
 }
@@ -30,6 +32,7 @@ export function ArchiveView({
   items,
   profile,
   onDelete,
+  onUpdateItem,
   onOpenInStudio,
   onStartNew,
 }: ArchiveViewProps) {
@@ -38,6 +41,7 @@ export function ArchiveView({
   const [selectedId, setSelectedId] = useState<string | null>(items[0]?.id ?? null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
   const previewRef = useRef<HTMLDivElement | null>(null);
 
@@ -67,7 +71,14 @@ export function ArchiveView({
   };
 
   const handleExportPdf = async (item: SavedProduction) => {
-    if (!previewRef.current || isExportingPdf) return;
+    if (isExportingPdf) return;
+    if (isEditing) {
+      setIsEditing(false);
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve(undefined)))
+      );
+    }
+    if (!previewRef.current) return;
     setActionNotice(null);
     setIsExportingPdf(true);
     try {
@@ -76,6 +87,10 @@ export function ArchiveView({
         title: item.title,
         mode: item.mode,
         profile,
+        docHeading:
+          item.mode === 'penyuluh'
+            ? getPenyuluhHeaderTitle(item.options?.jenisDokumen)
+            : undefined,
       });
       setActionNotice('File PDF berhasil disiapkan dan diunduh.');
       window.setTimeout(() => setActionNotice(null), 3500);
@@ -87,8 +102,14 @@ export function ArchiveView({
     }
   };
 
-  const handlePrint = () => {
+  const handlePrint = async () => {
     setActionNotice(null);
+    if (isEditing) {
+      setIsEditing(false);
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve(undefined)))
+      );
+    }
     const inIframe = window.self !== window.top;
     try {
       window.print();
@@ -155,7 +176,10 @@ export function ArchiveView({
       <div className="flex items-center gap-1.5 overflow-x-auto py-4 border-b border-[#E4DFD5]">
         <button
           type="button"
-          onClick={() => setModeFilter('all')}
+          onClick={() => {
+            setModeFilter('all');
+            setIsEditing(false);
+          }}
           className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
             modeFilter === 'all'
               ? 'bg-[#143A2F] text-[#F8F6F1]'
@@ -171,7 +195,10 @@ export function ArchiveView({
             <button
               key={m.id}
               type="button"
-              onClick={() => setModeFilter(m.id)}
+              onClick={() => {
+                setModeFilter(m.id);
+                setIsEditing(false);
+              }}
               className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
                 modeFilter === m.id
                   ? 'bg-[#143A2F] text-[#F8F6F1]'
@@ -204,7 +231,10 @@ export function ArchiveView({
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setSelectedId(item.id)}
+                  onClick={() => {
+                    setSelectedId(item.id);
+                    setIsEditing(false);
+                  }}
                   className={`w-full text-left px-5 py-4 transition-colors cursor-pointer ${
                     isSelected ? 'bg-[#F0ECE3]' : 'bg-white hover:bg-[#F8F6F1]'
                   }`}
@@ -244,7 +274,19 @@ export function ArchiveView({
                   </h2>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setIsEditing((prev) => !prev)}
+                    className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
+                      isEditing
+                        ? 'bg-[#EAF1EE] border-[#143A2F] text-[#143A2F]'
+                        : 'border-[#E4DFD5] bg-white text-[#24211D] hover:bg-[#F0ECE3]'
+                    }`}
+                  >
+                    {isEditing ? <Check className="w-3.5 h-3.5" /> : <Pencil className="w-3.5 h-3.5" />}
+                    <span>{isEditing ? 'Selesai Edit' : 'Edit'}</span>
+                  </button>
                   <button
                     type="button"
                     onClick={() => onOpenInStudio(activeItem)}
@@ -303,6 +345,7 @@ export function ArchiveView({
                     type="button"
                     onClick={() => {
                       onDelete(activeItem.id);
+                      setIsEditing(false);
                       if (selectedId === activeItem.id) {
                         setSelectedId(null);
                       }
@@ -322,7 +365,20 @@ export function ArchiveView({
               )}
 
               <div ref={previewRef} className="print-canvas px-6 sm:px-8 py-6 max-w-3xl">
-                {activeItem.mode === 'ceramah' ? (
+                {isEditing ? (
+                  <div className="no-print space-y-2.5">
+                    <p className="text-xs text-[#635C52]">
+                      Edit teks arsip di bawah ini. Perubahan otomatis tersimpan untuk pratinjau, Unduh PDF, Cetak, dan Unduh .md.
+                    </p>
+                    <textarea
+                      aria-label="Editor naskah arsip"
+                      value={activeItem.content}
+                      onChange={(e) => onUpdateItem(activeItem.id, e.target.value)}
+                      rows={22}
+                      className="w-full px-4 py-3 text-[14px] leading-relaxed font-mono bg-[#F8F6F1] border border-[#D8D1C4] rounded-lg text-[#24211D] focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#143A2F]/20 focus:border-[#143A2F] resize-y"
+                    />
+                  </div>
+                ) : activeItem.mode === 'ceramah' ? (
                   <CeramahDocument
                     content={activeItem.content}
                     profile={profile}

@@ -8,6 +8,7 @@ interface ExportPdfParams {
   title: string;
   mode: StudioModeId;
   profile: PenyuluhProfile;
+  docHeading?: string;
 }
 
 interface CeramahTierStyle {
@@ -30,9 +31,9 @@ const CERAMAH_TIERS: CeramahTierStyle[] = [
   {
     fontSize: '12.6px',
     lineHeight: '1.58',
-    arabicSize: '19.5px',
-    arabicLineHeight: '1.92',
-    arabicPad: '9px 12px',
+    arabicSize: '12pt',
+    arabicLineHeight: '2',
+    arabicPad: '4px 0',
     pMargin: '6px',
     blockGap: '7px',
     kopMargin: '14px',
@@ -45,9 +46,9 @@ const CERAMAH_TIERS: CeramahTierStyle[] = [
   {
     fontSize: '11.6px',
     lineHeight: '1.48',
-    arabicSize: '18px',
-    arabicLineHeight: '1.86',
-    arabicPad: '8px 11px',
+    arabicSize: '12pt',
+    arabicLineHeight: '1.92',
+    arabicPad: '3px 0',
     pMargin: '5px',
     blockGap: '5px',
     kopMargin: '11px',
@@ -60,9 +61,9 @@ const CERAMAH_TIERS: CeramahTierStyle[] = [
   {
     fontSize: '10.6px',
     lineHeight: '1.38',
-    arabicSize: '16.5px',
-    arabicLineHeight: '1.82',
-    arabicPad: '6px 10px',
+    arabicSize: '12pt',
+    arabicLineHeight: '1.85',
+    arabicPad: '2px 0',
     pMargin: '4px',
     blockGap: '4px',
     kopMargin: '9px',
@@ -75,9 +76,9 @@ const CERAMAH_TIERS: CeramahTierStyle[] = [
   {
     fontSize: '9.8px',
     lineHeight: '1.32',
-    arabicSize: '15.2px',
+    arabicSize: '12pt',
     arabicLineHeight: '1.78',
-    arabicPad: '5px 9px',
+    arabicPad: '2px 0',
     pMargin: '3px',
     blockGap: '3px',
     kopMargin: '7px',
@@ -90,9 +91,9 @@ const CERAMAH_TIERS: CeramahTierStyle[] = [
   {
     fontSize: '9.1px',
     lineHeight: '1.26',
-    arabicSize: '14px',
-    arabicLineHeight: '1.74',
-    arabicPad: '4px 8px',
+    arabicSize: '12pt',
+    arabicLineHeight: '1.72',
+    arabicPad: '2px 0',
     pMargin: '2px',
     blockGap: '2px',
     kopMargin: '6px',
@@ -121,6 +122,7 @@ export async function exportElementToPdf({
   title,
   mode,
   profile,
+  docHeading,
 }: ExportPdfParams): Promise<void> {
   if (document.fonts?.ready) {
     await document.fonts.ready;
@@ -201,9 +203,20 @@ export async function exportElementToPdf({
       el.style.fontSize = '10.5px';
     });
     node.querySelectorAll<HTMLElement>('p[dir="rtl"], li[dir="rtl"], p.font-arabic, li.font-arabic').forEach((el) => {
-      // Ensure Arabic harakat/tashkeel never get clipped at box boundaries on Android
+      // Amiri 12pt without background/highlight/border; ensure harakat never clip on Android
       el.style.overflow = 'visible';
       el.style.display = 'block';
+      el.style.fontFamily = '"Amiri", "Traditional Arabic", serif';
+      el.style.fontSize = '12pt';
+      el.style.lineHeight = '2';
+      el.style.backgroundColor = 'transparent';
+      el.style.background = 'transparent';
+      el.style.border = 'none';
+      el.style.borderRadius = '0';
+      el.style.boxShadow = 'none';
+      el.style.padding = '3px 0';
+      el.style.color = '#1F1C18';
+      el.style.textAlign = 'right';
     });
 
     if (!tier) return;
@@ -264,11 +277,18 @@ export async function exportElementToPdf({
         el.style.paddingBottom = '4px';
         el.style.fontSize = tier.fontSize;
       } else if (isArabic) {
+        el.style.fontFamily = '"Amiri", "Traditional Arabic", serif';
         el.style.fontSize = tier.arabicSize;
         el.style.lineHeight = tier.arabicLineHeight;
         el.style.padding = tier.arabicPad;
         el.style.marginTop = tier.pMargin;
         el.style.marginBottom = tier.pMargin;
+        el.style.backgroundColor = 'transparent';
+        el.style.background = 'transparent';
+        el.style.border = 'none';
+        el.style.borderRadius = '0';
+        el.style.boxShadow = 'none';
+        el.style.color = '#1F1C18';
         el.style.overflow = 'visible';
         el.style.textAlign = 'right';
       } else if (el.tagName === 'P' || el.tagName === 'LI') {
@@ -307,6 +327,7 @@ export async function exportElementToPdf({
 
     // Prepend official header for non-ceramah modes
     if (mode === 'penyuluh') {
+      const headingText = escapeHtml(docHeading || 'NASKAH BIMBINGAN DAN PENYULUHAN');
       const header = document.createElement('div');
       header.style.backgroundColor = '#143A2F';
       header.style.color = '#FFFFFF';
@@ -315,7 +336,7 @@ export async function exportElementToPdf({
       header.style.marginBottom = '16px';
       header.innerHTML = `
         <div style="font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;">
-          NASKAH BIMBINGAN DAN PENYULUHAN
+          ${headingText}
         </div>
       `;
       blocks.push(header);

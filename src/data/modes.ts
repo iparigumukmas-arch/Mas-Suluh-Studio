@@ -260,24 +260,21 @@ export const STUDIO_MODES: StudioModeConfig[] = [
   {
     id: 'penyuluh',
     command: '/penyuluh',
-    title: 'Materi Penyuluhan',
+    title: 'Penyuluhan & Dokumen',
     shortTitle: 'Penyuluh',
     group: 'dakwah_kajian',
     description:
-      'Susun rancangan kegiatan penyuluhan agama yang terstruktur: identitas, tujuan, sasaran, materi inti, dalil, metode interaktif, ice breaking, tanya jawab, dan evaluasi.',
-    formatLabel: 'Modul penyuluhan lapangan',
+      'Susun Materi Penyuluhan, Proposal Kegiatan, Laporan Kegiatan, maupun Berita Acara Kegiatan resmi lengkap dengan nama kegiatan, tanggal, waktu, tempat, narasumber, peserta, serta blok tanda tangan penyuluh.',
+    formatLabel: 'Materi · Proposal · Laporan · Berita Acara',
     deliverables: [
-      'Identitas kegiatan',
-      'Tujuan',
-      'Sasaran',
-      'Materi inti',
-      'Dalil pendukung',
-      'Metode penyampaian',
-      'Ice breaking',
-      'Sesi tanya jawab',
-      'Lembar evaluasi',
+      'Materi Penyuluhan lengkap',
+      'Proposal Kegiatan siap ajukan',
+      'Laporan Kegiatan resmi',
+      'Berita Acara Kegiatan resmi',
+      'Sesuai nama, waktu, tempat, narasumber & peserta',
+      'Kop & gambar tanda tangan otomatis',
     ],
-    placeholder: 'Contoh: Penyuluhan pencegahan pernikahan dini untuk siswa SMA dan orang tua di Gumukmas...',
+    placeholder: 'Tambahkan detail khusus, tema pokok bahasan, latar belakang, atau hasil kegiatan (opsional bila Nama Kegiatan sudah diisi)...',
     examples: [
       'Penguatan ketahanan keluarga bagi pasangan muda',
       'Literasi moderasi beragama di lingkungan desa',
@@ -285,11 +282,57 @@ export const STUDIO_MODES: StudioModeConfig[] = [
     ],
     fields: [
       {
+        key: 'jenisDokumen',
+        label: 'Jenis Dokumen',
+        type: 'select',
+        defaultValue: 'materi',
+        options: [
+          { value: 'materi', label: 'Materi Penyuluhan' },
+          { value: 'proposal', label: 'Proposal Kegiatan' },
+          { value: 'laporan', label: 'Laporan Kegiatan' },
+          { value: 'berita_acara', label: 'Berita Acara Kegiatan' },
+        ],
+      },
+      {
+        key: 'namaKegiatan',
+        label: 'Nama Kegiatan',
+        type: 'text',
+        defaultValue: '',
+        placeholder: 'Contoh: Bimbingan Perkawinan Calon Pengantin',
+      },
+      {
+        key: 'tanggal',
+        label: 'Tanggal Kegiatan',
+        type: 'date',
+        defaultValue: new Date().toISOString().slice(0, 10),
+      },
+      {
+        key: 'waktu',
+        label: 'Waktu Pelaksanaan',
+        type: 'text',
+        defaultValue: '',
+        placeholder: 'Contoh: 08.30 – 11.00 WIB',
+      },
+      {
+        key: 'tempat',
+        label: 'Tempat',
+        type: 'text',
+        defaultValue: '',
+        placeholder: 'Contoh: Aula KUA Gumukmas',
+      },
+      {
+        key: 'narasumber',
+        label: 'Narasumber',
+        type: 'text',
+        defaultValue: '',
+        placeholder: 'Contoh: H. Ahmad Suluh, S.Ag.',
+      },
+      {
         key: 'sasaran',
-        label: 'Kelompok Sasaran',
+        label: 'Peserta / Sasaran',
         type: 'text',
         defaultValue: 'Masyarakat Umum',
-        placeholder: 'Contoh: Remaja Masjid / UMKM / Calon Pengantin',
+        placeholder: 'Contoh: 30 Peserta Majelis Taklim',
       },
       {
         key: 'durasi',
@@ -300,6 +343,8 @@ export const STUDIO_MODES: StudioModeConfig[] = [
           { value: '45 menit', label: '45 menit' },
           { value: '60 menit', label: '60 menit' },
           { value: '90 menit', label: '90 menit' },
+          { value: '120 menit', label: '120 menit' },
+          { value: '1 Hari Penuh', label: '1 Hari Penuh' },
         ],
       },
     ],
@@ -512,4 +557,17 @@ export function detectModeFromCommand(text: string): { mode: StudioModeId | null
   }
   const modeId = match[1].toLowerCase() as StudioModeId;
   return { mode: modeId, strippedText: (match[2] ?? '').trim() };
+}
+
+export function getPenyuluhHeaderTitle(jenisDokumen?: string): string {
+  switch (jenisDokumen) {
+    case 'proposal':
+      return 'PROPOSAL KEGIATAN';
+    case 'laporan':
+      return 'LAPORAN KEGIATAN';
+    case 'berita_acara':
+      return 'BERITA ACARA KEGIATAN';
+    default:
+      return 'NASKAH BIMBINGAN DAN PENYULUHAN';
+  }
 }
