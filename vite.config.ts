@@ -15,10 +15,10 @@ export default defineConfig(() => {
         includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
         manifest: {
           id: '/',
-          name: "IsDA' Prodio — Mas Suluh KUA Gumukmas",
-          short_name: "IsDA' Prodio",
+          name: "ISDA' Prodio",
+          short_name: "ISDA' Prodio",
           description:
-            "IsDA' Prodio (Islamic Da'wah AI Production Studio): studio produksi dakwah digital AI untuk tafsir, kajian kitab, naskah ceramah, video dakwah, flyer, infografis, reels, publikasi, SI-Ber IPARI, dan penyuluhan.",
+            "ISDA' Prodio (Islamic Da'wah AI Production Studio) — Mas Suluh KUA Gumukmas: studio produksi dakwah digital AI untuk tafsir, kajian kitab, naskah ceramah, video dakwah, flyer, infografis, reels, publikasi, SI-Ber IPARI, dan penyuluhan.",
           theme_color: '#143A2F',
           background_color: '#F8F6F1',
           display: 'standalone',
@@ -48,6 +48,9 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
+          skipWaiting: true,
+          clientsClaim: true,
+          cleanupOutdatedCaches: true,
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
           navigateFallback: '/index.html',

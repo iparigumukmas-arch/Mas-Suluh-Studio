@@ -489,7 +489,7 @@ export function StudioWorkspace({
               <div className="grid grid-cols-1 md:grid-cols-12 gap-0 bg-white border border-[#E4DFD5] rounded-xl overflow-hidden items-stretch">
                 <div className="md:col-span-7 p-7 sm:p-9 flex flex-col justify-center">
                   <p className="text-xs font-medium tracking-wide text-[#94662A] mb-3">
-                    IsDA' Prodio · {profile.brandName} · {profile.unitKerja}
+                    ISDA' Prodio · {profile.brandName} · {profile.unitKerja}
                   </p>
                   <h1 className="font-display text-3xl sm:text-[42px] font-semibold text-[#143A2F] leading-[1.12] mb-4">
                     Islamic Da’wah AI Production Studio

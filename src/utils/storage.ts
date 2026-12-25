@@ -164,7 +164,7 @@ export function extractDocumentTitle(content: string, fallback: string): string 
       return stripped.slice(0, 88);
     }
   }
-  return fallback.slice(0, 88) || "Dokumen Produksi IsDA' Prodio";
+  return fallback.slice(0, 88) || "Dokumen Produksi ISDA' Prodio";
 }
 
 export function downloadMarkdownFile(filename: string, content: string): void {

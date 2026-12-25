@@ -83,7 +83,7 @@ function buildSystemInstruction(
   const pangkatPenyuluh = (profile.pangkat || 'Penyuluh Agama Islam').trim();
   const lokasi = (profile.lokasi || 'Gumukmas, Jember').trim();
 
-  const baseRules = `Anda adalah IsDA' Prodio (Islamic Da'wah AI Production Studio), studio produksi dakwah digital profesional untuk:
+  const baseRules = `Anda adalah ISDA' Prodio (Islamic Da'wah AI Production Studio), studio produksi dakwah digital profesional untuk:
 - Brand: ${brandName} — ${unitKerja}
 - Tagline: "${tagline}"
 
@@ -419,7 +419,7 @@ const app = express();
 app.use(express.json({ limit: '2mb' }));
 
 app.get('/api/health', (_req: Request, res: Response) => {
-  res.json({ status: 'ok', service: "IsDA' Prodio" });
+  res.json({ status: 'ok', service: "ISDA' Prodio" });
 });
 
 let heliumBlockedUntil = 0;
@@ -528,11 +528,11 @@ app.post('/api/studio/generate', async (req: Request, res: Response) => {
       } catch (primaryErr: unknown) {
         if (timedOut || (primaryErr instanceof Error && primaryErr.message === 'HELIUM_OPEN_TIMEOUT')) {
           heliumBlockedUntil = Date.now() + 15 * 60 * 1000;
-          console.warn("[IsDA' Prodio] gemini-helium open timed out; switching to gemini-3.5-flash-lite.");
+          console.warn("[ISDA' Prodio] gemini-helium open timed out; switching to gemini-3.5-flash-lite.");
           stream = await openStream('gemini-3.5-flash-lite', 'minimal');
         } else if (isRateLimitError(primaryErr)) {
           heliumBlockedUntil = Date.now() + 15 * 60 * 1000;
-          console.warn("[IsDA' Prodio] gemini-helium rate limited; switching to gemini-3.5-flash-lite.");
+          console.warn("[ISDA' Prodio] gemini-helium rate limited; switching to gemini-3.5-flash-lite.");
           stream = await openStream('gemini-3.5-flash-lite', 'minimal');
         } else {
           throw primaryErr;
@@ -554,7 +554,7 @@ app.post('/api/studio/generate', async (req: Request, res: Response) => {
       } else if (event.event_type === 'error') {
         const errPayload = (event as { error?: { message?: string; code?: string } }).error;
         streamError = errPayload?.message || errPayload?.code || 'Layanan AI sedang sibuk.';
-        console.warn("[IsDA' Prodio stream error event]", streamError);
+        console.warn("[ISDA' Prodio stream error event]", streamError);
         break;
       }
     }
@@ -591,7 +591,7 @@ app.post('/api/studio/generate', async (req: Request, res: Response) => {
       friendly = 'Model layanan AI yang diminta belum tersedia. Silakan coba kembali atau hubungi pengelola.';
     }
 
-    console.error("[IsDA' Prodio /api/studio/generate error]", message);
+    console.error("[ISDA' Prodio /api/studio/generate error]", message);
     sendEvent({ type: 'error', error: friendly });
   } finally {
     if (!res.writableEnded) {
@@ -612,7 +612,18 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.resolve(__dirname, 'dist');
-    app.use(express.static(distPath));
+    app.use(
+      express.static(distPath, {
+        setHeaders: (res, filePath) => {
+          if (filePath.endsWith('manifest.webmanifest') || filePath.endsWith('sw.js')) {
+            res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+          }
+          if (filePath.endsWith('manifest.webmanifest')) {
+            res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+          }
+        },
+      })
+    );
     app.get(/^(?!\/api\/).*/, (_req: Request, res: Response) => {
       const indexHtml = path.join(distPath, 'index.html');
       if (fs.existsSync(indexHtml)) {
@@ -624,11 +635,11 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`IsDA' Prodio server listening on http://localhost:${PORT}`);
+    console.log(`ISDA' Prodio server listening on http://localhost:${PORT}`);
   });
 }
 
 startServer().catch((err) => {
-  console.error("Failed to start IsDA' Prodio server:", err);
+  console.error("Failed to start ISDA' Prodio server:", err);
   process.exit(1);
 });

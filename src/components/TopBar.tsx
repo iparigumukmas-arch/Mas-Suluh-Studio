@@ -41,7 +41,7 @@ export function TopBar({
           onClick={() => handleSelect('studio')}
           className="font-display text-2xl font-semibold tracking-tight text-[#143A2F] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#143A2F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F8F6F1] rounded-sm"
         >
-          IsDA' Prodio
+          ISDA' Prodio
         </button>
 
         {/* Zone 2: Clean single-line navigation links */}
