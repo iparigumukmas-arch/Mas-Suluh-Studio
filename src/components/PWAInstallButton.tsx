@@ -52,7 +52,7 @@ export function PWAInstallButton({ className = '', fullWidth = false }: PWAInsta
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2 id="pwa-guide-title" className="font-display text-2xl font-semibold text-[#143A2F]">
-                  Instal IDAPS Studio
+                  Instal IsDA' Prodio
                 </h2>
                 <p className="text-xs text-[#635C52] mt-1">
                   Pasang di layar utama HP atau sebagai aplikasi desktop di Windows agar lebih cepat dibuka.
@@ -116,7 +116,7 @@ export function PWAInstallButton({ className = '', fullWidth = false }: PWAInsta
                       Buka tautan aplikasi melalui <strong>Google Chrome</strong> atau <strong>Microsoft Edge</strong>.
                     </li>
                     <li>
-                      Klik ikon <strong>Instal (komputer / tanda plus)</strong> di sisi kanan bilah alamat URL, atau buka menu <strong>⋮ → Simpan dan bagikan → Instal IDAPS Studio</strong>.
+                      Klik ikon <strong>Instal (komputer / tanda plus)</strong> di sisi kanan bilah alamat URL, atau buka menu <strong>⋮ → Simpan dan bagikan → Instal IsDA' Prodio</strong>.
                     </li>
                   </ol>
                 </div>

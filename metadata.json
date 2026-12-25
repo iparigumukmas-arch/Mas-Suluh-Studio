@@ -1,6 +1,6 @@
 {
-  "name": "IDAPS Studio — Mas Suluh KUA Gumukmas",
-  "description": "Studio produksi dakwah digital AI untuk menyusun video dakwah, naskah ceramah, kajian kitab turats, tafsir, flyer, infografis, penyuluhan, reels, publikasi sosial, dan modul SI-Ber IPARI.",
+  "name": "IsDA' Prodio — Mas Suluh KUA Gumukmas",
+  "description": "IsDA' Prodio (Islamic Da'wah AI Production Studio): studio produksi dakwah digital AI untuk menyusun tafsir, kajian kitab turats, naskah ceramah, video dakwah, flyer, infografis, reels, publikasi sosial, modul SI-Ber IPARI, dan penyuluhan.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

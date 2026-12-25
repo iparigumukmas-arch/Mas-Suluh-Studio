@@ -350,7 +350,7 @@ export async function exportElementToPdf({
       header.style.marginBottom = '16px';
       header.innerHTML = `
         <div style="font-family:'Cormorant Garamond',Georgia,serif;font-size:18px;font-weight:600;color:#143A2F;">
-          IDAPS Studio · ${escapeHtml(profile.brandName || 'Mas Suluh')}
+          IsDA' Prodio · ${escapeHtml(profile.brandName || 'Mas Suluh')}
         </div>
         <div style="font-size:10px;color:#94662A;font-family:'JetBrains Mono',monospace;">
           /${escapeHtml(mode)}

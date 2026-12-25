@@ -15,10 +15,10 @@ export default defineConfig(() => {
         includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
         manifest: {
           id: '/',
-          name: 'IDAPS Studio — Mas Suluh KUA Gumukmas',
-          short_name: 'IDAPS Studio',
+          name: "IsDA' Prodio — Mas Suluh KUA Gumukmas",
+          short_name: "IsDA' Prodio",
           description:
-            'Studio produksi dakwah digital AI untuk video dakwah, naskah ceramah, kajian kitab, tafsir, flyer, infografis, penyuluhan, reels, publikasi, dan SI-Ber IPARI.',
+            "IsDA' Prodio (Islamic Da'wah AI Production Studio): studio produksi dakwah digital AI untuk tafsir, kajian kitab, naskah ceramah, video dakwah, flyer, infografis, reels, publikasi, SI-Ber IPARI, dan penyuluhan.",
           theme_color: '#143A2F',
           background_color: '#F8F6F1',
           display: 'standalone',

@@ -94,7 +94,7 @@ function buildSystemInstruction(
   const pangkatPenyuluh = (profile.pangkat || 'Penyuluh Agama Islam').trim();
   const lokasi = (profile.lokasi || 'Gumukmas, Jember').trim();
 
-  const baseRules = `Anda adalah IDAPS (Islamic Da'wah AI Production Studio), studio produksi dakwah digital profesional untuk:
+  const baseRules = `Anda adalah IsDA' Prodio (Islamic Da'wah AI Production Studio), studio produksi dakwah digital profesional untuk:
 - Brand: ${brandName} — ${unitKerja}
 - Tagline: "${tagline}"
 

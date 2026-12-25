@@ -19,7 +19,7 @@ export function GuideView({ onSelectMode }: GuideViewProps) {
             Menyusun dakwah yang ramah, berdasar, dan menenangkan
           </h1>
           <p className="text-[16px] text-[#4E473E] leading-relaxed max-w-xl">
-            Setiap mode produksi dalam IDAPS Studio dirancang mengikuti etika penyampaian ilmu Islam—mengutamakan hikmah, kejelasan rujukan, serta bahasa yang mudah diterima oleh masyarakat luas.
+            Setiap mode produksi dalam IsDA' Prodio (Islamic Da’wah AI Production Studio) dirancang mengikuti etika penyampaian ilmu Islam—mengutamakan hikmah, kejelasan rujukan, serta bahasa yang mudah diterima oleh masyarakat luas.
           </p>
         </div>
         <div className="lg:col-span-5">

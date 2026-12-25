@@ -164,7 +164,7 @@ export function extractDocumentTitle(content: string, fallback: string): string 
       return stripped.slice(0, 88);
     }
   }
-  return fallback.slice(0, 88) || 'Dokumen Produksi IDAPS';
+  return fallback.slice(0, 88) || "Dokumen Produksi IsDA' Prodio";
 }
 
 export function downloadMarkdownFile(filename: string, content: string): void {
@@ -186,5 +186,5 @@ export function slugifyFilename(title: string): string {
     .trim()
     .replace(/\s+/g, '-')
     .slice(0, 48);
-  return slug || 'materi-idaps';
+  return slug || 'materi-isda-prodio';
 }

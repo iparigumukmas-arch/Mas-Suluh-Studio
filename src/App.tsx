@@ -31,7 +31,7 @@ function defaultOptionsForMode(mode: StudioModeId): Record<string, string> {
 
 export default function App() {
   const [activeView, setActiveView] = useState<AppView>('studio');
-  const [activeMode, setActiveMode] = useState<StudioModeId>('motion');
+  const [activeMode, setActiveMode] = useState<StudioModeId>('tafsir');
   const [profile, setProfile] = useState<PenyuluhProfile>(() => loadProfile());
   const [archive, setArchive] = useState<SavedProduction[]>(() => loadArchive());
   const [optionsByMode, setOptionsByMode] = useState<Record<StudioModeId, Record<string, string>>>(() => ({
