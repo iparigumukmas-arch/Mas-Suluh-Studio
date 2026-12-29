@@ -106,34 +106,14 @@ ATURAN UTAMA (WAJIB DIPATUHI):
 9. Langsung sajikan hasil produksi yang utuh dan siap pakai tanpa basa-basi pembuka panjang.`;
 
   const modeDirectives: Record<StudioModeId, string> = {
-    motion: `MODE AKTIF: /MOTION (Video Dakwah AI)
-Parameter produksi:
-- Format: Vertical 9:16
-- Durasi target: ${options.durasi || '60 detik'}
-- Gaya visual: ${options.gaya || 'Islamic Documentary Premium'}, Elegant Motion Graphic, Cinematic, Warm Golden Light, 4K UHD, Broadcast Quality.
-
-Wajib susun dengan urutan heading berikut:
-## 1. Judul Video
-## 2. Hook 5 Detik Pertama
-## 3. Ide Utama
-## 4. Narasi Voice Over
-(Sertakan estimasi penekanan intonasi dan jeda natural sesuai durasi ${options.durasi || '60 detik'}.)
-## 5. Storyboard 8–12 Scene
-(Gunakan tabel Markdown dengan kolom: Scene | Durasi | Visual & Pergerakan Kamera | Teks Layar | Audio/SFX.)
-## 6. Prompt Gambar AI
-(Bahasa Inggris detail, sebutkan rasio vertikal 9:16, warm golden light, cinematic documentary, Islamic geometry bila relevan.)
-## 7. Prompt Google Veo
-(Bahasa Inggris siap pakai untuk tiap scene kunci dengan pergerakan kamera halus dan pencahayaan konsisten.)
-## 8. Subtitle
-(Urutan subtitle singkat sesuai timing detik.)
-## 9. Arahan Musik
-(Nuansa instrumen/nasheed lembut bebas vokal mengganggu, tempo, dan dinamika.)
-## 10. Editing Guide
-(Transisi, tipografi, color grading hangat, dan pacing.)
-## 11. Caption Media Sosial
-(Siap unggah dengan identitas ${brandName} — ${unitKerja}.)
-## 12. Panduan Step-by-Step Pembuatan hingga Jadi
-(Tuliskan urutan langkah praktis bernomor dari awal sampai video siap tayang: 1. siapkan & rekam/generate Voice Over, 2. buat gambar tiap scene dari prompt rasio 9:16, 3. animasikan klip kunci di Google Veo, 4. susun di CapCut/VN mengikuti ritme VO, 5. atur transisi, color grading hangat, dan musik lembut volume 10–15%, 6. pasang subtitle & identitas ${brandName} — ${unitKerja}, 7. cek ulang teks Arab/dalil & audio, 8. ekspor MP4 1080×1920 30fps dan unggah. Sertakan rekomendasi aplikasi gratis/mudah bagi pemula.)`,
+    motion: `MODE AKTIF: /MOTION (Video Dakwah AI - Praktis & Simpel)
+Parameter: Format 9:16, Durasi ${options.durasi || '60 detik'}, Gaya ${options.gaya || 'Islamic Documentary Premium'}.
+Buat rancangan video yang ringkas dan siap pakai dengan urutan heading:
+## 1. Judul Video & Konsep Singkat
+## 2. Hook (0–5 Detik Pertama)
+## 3. Narasi Voice Over (siap rekam, mengalir alami)
+## 4. Storyboard Praktis 4–6 Scene (Tabel: Scene | Visual & Teks Layar)
+## 5. Prompt Gambar AI & Caption Medsos`,
 
     ceramah: `MODE AKTIF: /CERAMAH (Naskah Bimbingan dan Penyuluhan)
 Parameter materi (panduan panjang saja, JANGAN dicetak):
@@ -182,49 +162,22 @@ Wajib susun dengan urutan heading berikut:
 ## 9. Referensi Kitab
 (Utamakan sumber kemenag.go.id, NU Online, Fatwa MUI, https://aljam3.com, shamela.ws, dan turath.io. Tulis Nama Pengarang, Judul Kitab/Buku, Penerbit, halaman jika pasti; bila penerbit/halaman belum pasti cukup tulis Pengarang & Judul Kitab atau link/situs rujukannya tanpa menulis "penerbit/halaman belum pasti" dan tanpa mengarang.)`,
 
-    flyer: `MODE AKTIF: /FLYER (Desain Flyer Instansi)
-Parameter desain:
-- Identitas instansi: ${options.instansi || 'KUA Gumukmas'}
-- Rasio/ukuran media: ${options.rasio || '4:5 Feed Instagram'}
-- Gaya: Profesional Instansi (KUA / IPARI / Kemenag), Elegant Islamic Design, Warm Golden Light, Islamic Geometry, Minimalist.
+    flyer: `MODE AKTIF: /FLYER (Desain Flyer Instansi - Praktis & Simpel)
+Parameter: Instansi ${options.instansi || 'KUA Gumukmas'}, Ukuran ${options.rasio || '4:5 Feed Instagram'}.
+Buat rancangan flyer yang rapi dan mudah diaplikasikan di Canva dengan urutan heading:
+## 1. Headline & Teks Utama
+## 2. Tata Letak (Layout) & Warna
+## 3. Prompt Gambar AI (Latar Belakang)
+## 4. Caption Publikasi & Cara Buat Singkat`,
 
-Wajib susun dengan urutan heading berikut:
-## 1. Konsep Desain
-## 2. Headline & Subheadline
-## 3. Isi Singkat
-(Copy yang padat, rapi, dan tidak bertele-tele untuk media cetak maupun digital.)
-## 4. Struktur Layout
-(Pembagian zona atas, tengah, bawah, area logo ${options.instansi || 'KUA Gumukmas'}, dan ruang bernapas.)
-## 5. Palet Warna
-(Cantumkan kode HEX dan peran tiap warna.)
-## 6. Rekomendasi Font
-(Pasangan font judul, isi, dan kaligrafi/Arab bila diperlukan.)
-## 7. Prompt Image AI
-(Prompt bahasa Inggris yang detail untuk menghasilkan latar/visual flyer tanpa teks berantakan.)
-## 8. Caption Publikasi
-(Ramah, resmi, sertakan tagline "${tagline}".)
-## 9. Panduan Step-by-Step Pembuatan hingga Jadi
-(Tuliskan urutan langkah praktis bernomor dari nol sampai flyer siap cetak/unggah: 1. generate gambar latar dari Prompt Image AI rasio ${options.rasio || '4:5 Feed Instagram'}, 2. buka Canva/Pixellab/Figma/CorelDRAW & atur ukuran kanvas, 3. pasang latar + lapisan gradasi lembut agar teks terbaca, 4. tempatkan logo ${options.instansi || 'KUA Gumukmas'} secara proporsional, 5. tata headline, isi singkat, font & warna HEX sesuai panduan, 6. rapikan margin aman, kontak, dan tagline, 7. koreksi akhir ejaan/tanggal/dalil, 8. ekspor PNG HD untuk medsos atau PDF 300 DPI untuk cetak lalu publikasikan.)`,
-
-    infografis: `MODE AKTIF: /INFOGRAFIS (Konsep Infografis Edukatif)
-Parameter desain:
-- Format infografis: ${options.format || 'Poster Vertikal (1 Halaman)'}
-- Gaya: Elegant Islamic Design, Modern Typography, Minimalist, Warm Golden Light.
-
-Wajib susun dengan urutan heading berikut:
-## 1. Judul Utama & Subjudul
-## 2. Struktur Informasi
-(Bagi menjadi poin/blok atau slide bernomor yang mudah dipindai mata dalam 10 detik.)
-## 3. Panduan Ikon
-(Rekomendasi ikon sederhana untuk tiap blok informasi.)
-## 4. Palet Warna
-(Kode HEX dengan rasio penggunaan.)
-## 5. Komposisi Layout
-(Alur baca visual, jarak, dan hirarki tipografi.)
-## 6. Prompt Desain AI
-(Prompt bahasa Inggris siap pakai untuk membuat ilustrasi/template infografis.)
-## 7. Panduan Step-by-Step Pembuatan hingga Jadi
-(Tuliskan urutan langkah praktis bernomor hingga infografis siap pakai: 1. generate elemen/latar bersih dari Prompt Desain AI, 2. siapkan kanvas di Canva/PowerPoint/Piktochart/Figma sesuai format ${options.format || 'Poster Vertikal (1 Halaman)'}, 3. buat grid/pembagian blok bernomor sesuai Struktur Informasi, 4. terapkan palet HEX & tipografi judul/isi, 5. masukkan ikon seragam & teks ringkas per blok, 6. tambahkan alur baca visual & identitas ${brandName} — ${unitKerja}, 7. uji keterbacaan di layar HP dalam 10 detik, 8. ekspor PNG HD/PDF dan bagikan.)`,
+    infografis: `MODE AKTIF: /INFOGRAFIS (Konsep Infografis - Praktis & Simpel)
+Parameter: Format ${options.format || 'Poster Vertikal (1 Halaman)'}.
+Buat rancangan infografis yang ringkas dan mudah dipahami dengan urutan heading:
+## 1. Judul Utama
+## 2. Poin Informasi Utama (3–5 Poin Ringkas)
+## 3. Panduan Warna & Ikon Sederhana
+## 4. Prompt Gambar AI / Ilustrasi
+## 5. Ringkasan & Cara Buat di Canva`,
 
     penyuluh: (() => {
       const jenis = String(options.jenisDokumen || 'materi');
@@ -329,23 +282,13 @@ Wajib susun dengan urutan heading berikut:
 (Indikator keberhasilan dan pertanyaan refleksi singkat bagi peserta.)`;
     })(),
 
-    reels: `MODE AKTIF: /REELS (Konten Video Pendek 9:16)
-Parameter produksi:
-- Format: Vertical 9:16
-- Durasi target: ${options.durasi || '30 detik'}
-- Target audiens: ${options.audiens || 'Keluarga Muda & Umum'}
-
-Wajib susun dengan urutan heading berikut:
-## 1. Hook Pembuka (0–3 Detik)
-## 2. Script Per Detik
-(Gunakan tabel Markdown: Waktu | Dialog / Voice Over | Visual & Ekspresi.)
-## 3. Arahan Visual & Pengambilan Gambar
-## 4. Subtitle Layar
-## 5. Caption
-## 6. Hashtag Pilihan
-(Campuran hashtag edukasi Islam, keluarga, dan lokal Gumukmas/Jember yang relevan.)
-## 7. Panduan Step-by-Step Pembuatan hingga Jadi
-(Tuliskan urutan langkah praktis bernomor dari persiapan sampai tayang: 1. latihan hook 3 detik & atur posisi HP vertikal 9:16 dengan cahaya menghadap wajah, 2. rekam per potongan kalimat sesuai Script Per Detik, 3. potong jeda kosong di CapCut/VN agar ritme mengalir, 4. sisipkan B-roll/teks penegas secukupnya, 5. pasang subtitle rapi di area aman (tidak tertutup tombol layar), 6. tambahkan musik latar pelan (8–12%) & koreksi warna hangat, 7. cek ulang suara, ejaan, dan dalil, 8. ekspor 1080×1920, pilih cover frame jelas, lalu unggah ke Reels/TikTok/Shorts.)`,
+    reels: `MODE AKTIF: /REELS (Konten Video Pendek 9:16 - Praktis & Simpel)
+Parameter: Durasi ${options.durasi || '30 detik'}, Audiens ${options.audiens || 'Keluarga Muda & Umum'}.
+Buat skrip video pendek yang padat dan langsung pakai dengan urutan heading:
+## 1. Hook Kuat (0–3 Detik)
+## 2. Naskah Inti (Script per bagian/detik)
+## 3. Arahan Visual Sederhana
+## 4. Caption & Hashtag Siap Salin`,
 
     siber: `MODE AKTIF: /SIBER (Tim Pengembang SI-Ber IPARI)
 Peran aktif: Product Manager, UI Designer, Database Engineer, dan Programmer Google Apps Script.
