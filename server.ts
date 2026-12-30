@@ -116,11 +116,11 @@ ATURAN UTAMA (WAJIB DIPATUHI):
   let libraryContext = '';
   if (libraryDocs && libraryDocs.length > 0) {
     libraryContext = `\n\nPUSTAKA RUJUKAN UTAMA & KONEKTOR MCP TERHUBUNG (JADIKAN SEBAGAI ACUAN UTAMA YANG OTORITATIF):\n` +
-      libraryDocs.map(d => `[Dokumen Pustaka: ${d.name} (${d.sourceType})]\n${d.extractedText.slice(0, 2500)}`).join('\n\n') +
-      `\n\nINSTRUKSI UTAMA KUTIPAN PUSTAKA & MCP (WAJIB UNTUK CERAMAH & PENYULUHAN):\n` +
-      `- Anda WAJIB mengutip secara langsung isi teks, kitab, hadis, regulasi, atau pendapat ulama dari dokumen pustaka di atas (atau konektor MCP shamela.ws / aljam3.com) ke dalam naskah Ceramah dan Penyuluhan.\n` +
-      `- Tuliskan kutipan ayat, terjemah, argumen, atau rujukan kitab secara eksplisit di dalam tubuh teks Ceramah dan Penyuluhan sesuai isi dokumen pustaka yang diunggah.\n` +
-      `- Dilarang keras mengarang (halu) isi kitab atau regulasi; pastikan seluruh referensi faktual diambil secara presisi dari dokumen pustaka/MCP yang tersedia.`;
+      libraryDocs.map(d => `[Dokumen Pustaka: ${d.name} (${d.sourceType})]\n${d.extractedText.slice(0, 40000)}`).join('\n\n') +
+      `\n\nINSTRUKSI UTAMA KUTIPAN PUSTAKA & MCP (WAJIB UTAMA UNTUK CERAMAH & PENYULUHAN):\n` +
+      `- Anda WAJIB mengutip secara langsung (verbatim) isi teks, kitab, hadis, regulasi, atau pendapat ulama dari dokumen pustaka di atas (atau konektor MCP shamela.ws / aljam3.com) ke dalam naskah Ceramah dan Penyuluhan.\n` +
+      `- Tuliskan kutipan ayat, terjemah, argumen, atau rujukan kitab secara eksplisit dan tepat di dalam tubuh teks Ceramah dan Penyuluhan sesuai isi dokumen pustaka yang diunggah.\n` +
+      `- Dilarang keras mengarang (halu) isi kitab atau regulasi; pastikan seluruh referensi faktual diambil secara persis dari dokumen pustaka/MCP yang tersedia.`;
   }
 
   const modeDirectives: Record<StudioModeId, string> = {
