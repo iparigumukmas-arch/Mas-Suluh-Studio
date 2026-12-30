@@ -21,6 +21,7 @@ export interface LibraryDocument {
   extractedText: string;
   sourceType: 'upload' | 'mcp_shamela' | 'mcp_aljam3';
   sourceUrl?: string;
+  dataUrl?: string;
 }
 
 export interface PenyuluhProfile {

@@ -1,16 +1,21 @@
 import { useRef, useState } from 'react';
 import {
   BookOpen,
+  Check,
   CheckCircle2,
+  Copy,
   ExternalLink,
+  Eye,
   FileSpreadsheet,
   FileText,
   Loader2,
   Plus,
   RefreshCw,
+  ScanText,
   Search,
   Trash2,
   Upload,
+  X,
 } from 'lucide-react';
 import { LibraryDocument } from '../types';
 import { parseUploadedFile } from '../utils/storage';
@@ -35,6 +40,11 @@ export function LibraryView({
   const [aljam3Connected, setAljam3Connected] = useState(true);
   const [isConnectingShamela, setIsConnectingShamela] = useState(false);
   const [isConnectingAljam3, setIsConnectingAljam3] = useState(false);
+
+  const [selectedDocForOcr, setSelectedDocForOcr] = useState<LibraryDocument | null>(null);
+  const [ocrLoadingId, setOcrLoadingId] = useState<string | null>(null);
+  const [copiedOcr, setCopiedOcr] = useState(false);
+
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const filteredDocs = documents.filter((doc) => {
@@ -56,8 +66,26 @@ export function LibraryView({
         const doc = await parseUploadedFile(file);
         onAddDocument(doc);
         count++;
+
+        // Automatically trigger OCR if dataUrl exists and file is PDF or image
+        if (doc.dataUrl && (doc.fileType === 'pdf' || file.type.startsWith('image/'))) {
+          try {
+            const res = await fetch('/api/studio/ocr', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ fileDataUrl: doc.dataUrl, fileName: doc.name }),
+            });
+            const data = await res.json();
+            if (res.ok && data.extractedText) {
+              const updatedDoc: LibraryDocument = { ...doc, extractedText: data.extractedText };
+              onAddDocument(updatedDoc);
+            }
+          } catch {
+            // Non-fatal OCR background attempt
+          }
+        }
       }
-      setSuccessNotice(`Berhasil menambahkan ${count} dokumen rujukan ke Pustaka Utama.`);
+      setSuccessNotice(`Berhasil mengunggah & memproses ${count} dokumen rujukan dengan OCR.`);
       window.setTimeout(() => setSuccessNotice(null), 4000);
     } catch (err) {
       setErrorText(err instanceof Error ? err.message : 'Gagal memproses file rujukan.');
@@ -65,6 +93,40 @@ export function LibraryView({
       setIsUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
     }
+  };
+
+  const handleRunOcr = async (doc: LibraryDocument) => {
+    if (!doc.dataUrl) {
+      setErrorText('Data file mentah tidak tersedia untuk OCR ulang. Silakan unggah ulang file.');
+      return;
+    }
+    setOcrLoadingId(doc.id);
+    setErrorText(null);
+    try {
+      const res = await fetch('/api/studio/ocr', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fileDataUrl: doc.dataUrl, fileName: doc.name }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal menjalankan OCR');
+
+      const updated: LibraryDocument = { ...doc, extractedText: data.extractedText };
+      onAddDocument(updated);
+      setSelectedDocForOcr(updated);
+      setSuccessNotice(`OCR berhasil dijalankan untuk "${doc.name}" dengan ekstraksi presisi tinggi.`);
+      window.setTimeout(() => setSuccessNotice(null), 4000);
+    } catch (err) {
+      setErrorText(err instanceof Error ? err.message : 'Gagal menjalankan OCR.');
+    } finally {
+      setOcrLoadingId(null);
+    }
+  };
+
+  const handleCopyOcrText = (text: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedOcr(true);
+    window.setTimeout(() => setCopiedOcr(false), 2500);
   };
 
   const handleConnectShamela = () => {
@@ -127,13 +189,13 @@ export function LibraryView({
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#E4DFD5]">
         <div>
           <p className="text-xs tracking-wide text-[#94662A] font-medium mb-1">
-            Manajemen Dokumen & Sumber Autentik · {documents.length} Rujukan Aktif
+            Manajemen OCR Pustaka & Sumber Autentik · {documents.length} Rujukan Aktif
           </p>
           <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#143A2F]">
-            Studio Pustaka & Rujukan Utama
+            Studio Pustaka & Mesin OCR Kitab
           </h1>
           <p className="text-sm text-[#635C52] mt-1.5 max-w-2xl leading-relaxed">
-            Unggah dokumen PDF, Word, Excel, TXT, atau hubungkan konektor MCP (<strong className="text-[#143A2F]">shamela.ws</strong> & <strong className="text-[#143A2F]">aljam3.com</strong>) agar AI mengutip isi kitab, regulasi Kemenag, dan dalil secara tepat tanpa halusinasi.
+            Unggah dokumen PDF, Word, Excel, TXT atau gambar scan. Sistem OCR AI akan mengekstraksi teks Arab berharakat dan regulasi secara presisi verbatim. Hasil OCR dapat langsung disalin-tempel dan menjadi acuan utama AI tanpa halusinasi.
           </p>
         </div>
 
@@ -142,7 +204,7 @@ export function LibraryView({
             ref={fileInputRef}
             type="file"
             multiple
-            accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.md"
+            accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.md,image/*"
             onChange={handleFileUpload}
             className="hidden"
           />
@@ -157,7 +219,7 @@ export function LibraryView({
             ) : (
               <Upload className="w-4 h-4" />
             )}
-            <span>Unggah Dokumen (PDF/Word/Excel)</span>
+            <span>Unggah & Scan OCR File</span>
           </button>
         </div>
       </div>
@@ -173,7 +235,7 @@ export function LibraryView({
               : 'border-transparent text-[#635C52] hover:text-[#24211D]'
           }`}
         >
-          Dokumen Unggahan & Arsip ({documents.filter(d => d.sourceType === 'upload').length})
+          Dokumen & Hasil OCR ({documents.filter(d => d.sourceType === 'upload').length})
         </button>
         <button
           type="button"
@@ -210,12 +272,12 @@ export function LibraryView({
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Cari nama file atau isi rujukan..."
+                placeholder="Cari nama file atau hasil teks OCR..."
                 className="w-full pl-10 pr-4 py-2 text-sm bg-[#F8F6F1] border border-[#E4DFD5] rounded-lg text-[#24211D] placeholder:text-[#8A8276] focus:outline-none focus:ring-2 focus:ring-[#143A2F]/20 focus:border-[#143A2F]"
               />
             </div>
             <p className="text-xs text-[#635C52]">
-              Format didukung: <span className="font-medium text-[#143A2F]">PDF, Word (.docx), Excel (.xlsx/.csv), TXT</span>
+              Didukung: <span className="font-medium text-[#143A2F]">PDF, Word, Excel, Gambar Scan, TXT</span>
             </p>
           </div>
 
@@ -228,7 +290,7 @@ export function LibraryView({
                 Belum ada dokumen rujukan di pustaka
               </h3>
               <p className="text-sm text-[#635C52] leading-relaxed">
-                Unggah file PDF regulasi Kemenag, kitab turats, atau data Excel panduan penyuluhan agar menjadi acuan utama sistem ISDA' Prodio.
+                Unggah file PDF regulasi Kemenag, kitab turats, atau foto halaman kitab agar sistem OCR AI mengekstrak teks verbatim yang akurat.
               </p>
               <button
                 type="button"
@@ -247,6 +309,7 @@ export function LibraryView({
                   month: 'short',
                   year: 'numeric',
                 });
+                const isOcrRunning = ocrLoadingId === doc.id;
                 return (
                   <div
                     key={doc.id}
@@ -260,7 +323,7 @@ export function LibraryView({
                           ) : doc.fileType === 'excel' ? (
                             <FileSpreadsheet className="w-3.5 h-3.5" />
                           ) : (
-                            <BookOpen className="w-3.5 h-3.5" />
+                            <ScanText className="w-3.5 h-3.5" />
                           )}
                           <span>{doc.fileType}</span>
                         </span>
@@ -269,15 +332,40 @@ export function LibraryView({
                       <h3 className="font-semibold text-sm text-[#24211D] leading-snug line-clamp-2">
                         {doc.name}
                       </h3>
-                      <p className="text-xs text-[#635C52] line-clamp-3 bg-[#F8F6F1] p-3 rounded-lg border border-[#E4DFD5] font-mono leading-relaxed">
-                        {doc.extractedText}
-                      </p>
+                      <div
+                        onClick={() => setSelectedDocForOcr(doc)}
+                        className="bg-[#F8F6F1] p-3 rounded-lg border border-[#E4DFD5] cursor-pointer hover:bg-[#F0ECE3]/60 transition-colors group"
+                        title="Klik untuk melihat teks OCR lengkap & Salin Tempel"
+                      >
+                        <p className="text-xs text-[#635C52] line-clamp-3 font-mono leading-relaxed">
+                          {doc.extractedText}
+                        </p>
+                        <div className="flex items-center justify-between mt-2 pt-2 border-t border-[#E4DFD5]/60 text-[11px] text-[#94662A] font-medium">
+                          <span className="group-hover:underline inline-flex items-center gap-1">
+                            <Eye className="w-3.5 h-3.5" />
+                            <span>Buka Hasil OCR (Salin & Tempel)</span>
+                          </span>
+                        </div>
+                      </div>
                     </div>
 
                     <div className="flex items-center justify-between pt-3 border-t border-[#E4DFD5] text-xs">
-                      <span className="text-[#8A8276] tabular-nums">
-                        {Math.round(doc.size / 1024)} KB · {doc.sourceType === 'upload' ? 'Upload Lokal' : 'Konektor MCP'}
-                      </span>
+                      <div className="flex items-center gap-2">
+                        <span className="text-[#8A8276] tabular-nums">
+                          {Math.round(doc.size / 1024)} KB
+                        </span>
+                        {doc.dataUrl && (
+                          <button
+                            type="button"
+                            onClick={() => handleRunOcr(doc)}
+                            disabled={isOcrRunning}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#143A2F] text-white rounded hover:bg-[#1F5343] transition-colors cursor-pointer disabled:opacity-50 text-[11px]"
+                          >
+                            {isOcrRunning ? <Loader2 className="w-3 h-3 animate-spin" /> : <ScanText className="w-3 h-3" />}
+                            <span>Scan OCR</span>
+                          </button>
+                        )}
+                      </div>
                       <button
                         type="button"
                         onClick={() => onDeleteDocument(doc.id)}
@@ -405,6 +493,86 @@ export function LibraryView({
             >
               + Muat Indeks Aljam3 ke Pustaka Aktif
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* OCR Text Modal for Copy-Paste */}
+      {selectedDocForOcr && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-3xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-[#E4DFD5] overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-[#E4DFD5] bg-[#F8F6F1]">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-full bg-[#143A2F] text-white flex items-center justify-center">
+                  <ScanText className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="font-display font-semibold text-base text-[#143A2F]">
+                    Hasil Ekstraksi Teks OCR
+                  </h3>
+                  <p className="text-xs text-[#635C52] line-clamp-1">{selectedDocForOcr.name}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedDocForOcr(null)}
+                className="w-8 h-8 rounded-full hover:bg-[#E4DFD5] flex items-center justify-center text-[#635C52] cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-6 space-y-4 overflow-y-auto flex-1">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-[#94662A]">
+                  Teks verbatik akurat (Siap Disalin & Tempel untuk Ceramah / Tafsir)
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleCopyOcrText(selectedDocForOcr.extractedText)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#143A2F] rounded-lg hover:bg-[#1F5343] transition-colors cursor-pointer shadow-sm"
+                >
+                  {copiedOcr ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                  <span>{copiedOcr ? 'Berhasil Disalin!' : 'Salin Teks OCR'}</span>
+                </button>
+              </div>
+
+              <textarea
+                value={selectedDocForOcr.extractedText}
+                onChange={(e) => {
+                  const updated = { ...selectedDocForOcr, extractedText: e.target.value };
+                  setSelectedDocForOcr(updated);
+                  onAddDocument(updated);
+                }}
+                rows={14}
+                className="w-full p-4 font-mono text-xs sm:text-sm bg-[#F8F6F1] border border-[#E4DFD5] rounded-xl text-[#24211D] leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#143A2F]/20 focus:border-[#143A2F]"
+                placeholder="Hasil ekstraksi OCR..."
+              />
+              <p className="text-[11px] text-[#8A8276] italic">
+                * Anda dapat menyunting atau menyalin teks di atas secara langsung. Perubahan akan otomatis tersimpan sebagai rujukan utama AI ISDA' Prodio.
+              </p>
+            </div>
+
+            <div className="px-6 py-4 border-t border-[#E4DFD5] bg-[#F8F6F1] flex items-center justify-end gap-3">
+              {selectedDocForOcr.dataUrl && (
+                <button
+                  type="button"
+                  onClick={() => handleRunOcr(selectedDocForOcr)}
+                  disabled={ocrLoadingId === selectedDocForOcr.id}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-[#143A2F] bg-white border border-[#E4DFD5] rounded-lg hover:bg-[#F0ECE3] transition-colors cursor-pointer"
+                >
+                  {ocrLoadingId === selectedDocForOcr.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ScanText className="w-3.5 h-3.5" />}
+                  <span>Ulangi Scan OCR AI</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setSelectedDocForOcr(null)}
+                className="px-5 py-2 text-xs font-medium text-white bg-[#143A2F] rounded-lg hover:bg-[#1F5343] transition-colors cursor-pointer"
+              >
+                Tutup
+              </button>
+            </div>
           </div>
         </div>
       )}

@@ -68,7 +68,15 @@ export default function App() {
   }, [library]);
 
   const handleAddLibraryDoc = (doc: LibraryDocument) => {
-    setLibrary((prev) => [doc, ...prev]);
+    setLibrary((prev) => {
+      const idx = prev.findIndex((d) => d.id === doc.id);
+      if (idx >= 0) {
+        const copy = [...prev];
+        copy[idx] = doc;
+        return copy;
+      }
+      return [doc, ...prev];
+    });
   };
 
   const handleDeleteLibraryDoc = (id: string) => {

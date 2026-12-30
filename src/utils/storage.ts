@@ -247,6 +247,7 @@ export function parseUploadedFile(file: File): Promise<LibraryDocument> {
         uploadedAt: new Date().toISOString(),
         extractedText: extractedText.slice(0, 10000),
         sourceType: 'upload',
+        dataUrl: typeof resVal === 'string' ? resVal : undefined,
       };
       resolve(doc);
     };
