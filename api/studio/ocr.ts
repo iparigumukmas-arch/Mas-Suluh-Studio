@@ -72,10 +72,11 @@ export default async function handler(req: VercelRequest, res: ServerResponse) {
         inputPart,
         {
           type: 'text',
-          text: `Lakukan OCR (Optical Character Recognition) dan ekstraksi teks secara presisi tinggi untuk dokumen ini ("${fileName || 'dokumen'}"). Ambil seluruh teks bahasa Arab (dengan harakat lengkap) dan bahasa Indonesia secara persis kata per kata (verbatim) tanpa meringkas dan tanpa mengarang. Pertahankan struktur asli naskah dan kutipan ayat/kitab secara tepat agar siap disalin-tempel.`,
+          text: `Lakukan OCR (Optical Character Recognition) dan ekstraksi teks SECARA MENYELURUH (FULL CONTENT) dari SELURUH isi dokumen "${fileName || 'dokumen'}" dari halaman pertama sampai halaman terakhir secara komprehensif ala NotebookLM.
+Jangan hanya mengambil judul, abstrak, atau kesimpulan. Ekstrak SELURUH isi teks, bab, pasal, ayat Al-Qur'an (dengan harakat lengkap), hadis, catatan kaki, dan paragraf selengkap-lengkapnya secara persis verbatim (kata per kata) tanpa meringkas dan tanpa mengarang. Batas maksimal teks komprehensif hingga 50.000 karakter.`,
         },
       ],
-      system_instruction: 'Anda adalah mesin OCR dan ekstraksi teks kitab turats dan regulasi Islami profesional. Ekstrak teks secara persis verbatim, teliti, akurat, tanpa halusinasi, dan tanpa menambahkan komentar di luar isi dokumen.',
+      system_instruction: 'Anda adalah mesin OCR dan ingestion sumber full-text (gaya NotebookLM) untuk kitab turats dan regulasi Islam profesional. Ekstrak seluruh isi dokumen dari awal hingga akhir secara komprehensif, verbatim, tanpa meringkas, dan tanpa halusinasi.',
       generation_config: { thinking_level: 'minimal' },
       stream: true,
       store: false,

@@ -245,7 +245,7 @@ export function parseUploadedFile(file: File): Promise<LibraryDocument> {
         fileType,
         size: file.size,
         uploadedAt: new Date().toISOString(),
-        extractedText: extractedText.slice(0, 10000),
+        extractedText: extractedText.slice(0, 50000),
         sourceType: 'upload',
         dataUrl: typeof resVal === 'string' ? resVal : undefined,
       };
