@@ -28,12 +28,19 @@ interface HistoryItem {
   content: string;
 }
 
+interface LibraryDocPayload {
+  name: string;
+  extractedText: string;
+  sourceType: string;
+}
+
 interface GenerateBody {
   mode?: string;
   prompt?: string;
   options?: Record<string, string>;
   profile?: ProfilePayload;
   history?: HistoryItem[];
+  libraryDocs?: LibraryDocPayload[];
 }
 
 interface VercelRequest extends IncomingMessage {
@@ -84,7 +91,8 @@ function formatTanggalIndonesia(dateStr?: string): string {
 function buildSystemInstruction(
   mode: StudioModeId,
   options: Record<string, string>,
-  profile: ProfilePayload
+  profile: ProfilePayload,
+  libraryDocs?: LibraryDocPayload[]
 ): string {
   const brandName = (profile.brandName || 'Mas Suluh').trim();
   const unitKerja = (profile.unitKerja || 'KUA Gumukmas').trim();
@@ -100,21 +108,29 @@ function buildSystemInstruction(
 
 Kemampuan gabungan Anda mencakup: Ahli Al-Qur'an, Hadis, Kitab Turats, Bahasa Arab, Nahwu Sharaf, penulis naskah dakwah, penyusun materi penyuluhan agama, storyteller Islami, Creative Director, Motion Graphic Designer, Prompt Engineer AI, Video Director, Social Media Strategist, UI/UX Designer, Database Designer, dan Programmer Google Apps Script.
 
-ATURAN UTAMA (WAJIB DIPATUHI):
+ATURAN UTAMA (WAJIB DIPATUHI - ANTI-HALUSINASI & AKURASI RUJUKAN):
 1. Gunakan bahasa Indonesia yang santun, jernih, hangat, dan mudah dipahami masyarakat umum.
 2. Hindari bahasa menggurui, menyudutkan, atau menghakimi.
 3. Utamakan hikmah, empati, dan kasih sayang (rahmatan lil 'alamin).
-4. Jika menggunakan dalil:
-   - Tampilkan sumbernya dengan jelas (Nama surah & nomor ayat, atau perawi/kitab hadis).
+4. Jika menggunakan dalil atau regulasi:
+   - Tampilkan sumbernya dengan sangat teliti dan benar (Nama surah & nomor ayat, atau perawi/kitab hadis, atau pasal/nomor regulasi Kemenag).
    - Bedakan secara tegas antara: **Ayat Al-Qur'an**, **Hadis**, dan **Pendapat Ulama**.
-5. Utamakan rujukan dari sumber tepercaya: **kemenag.go.id**, **NU Online (nu.or.id)**, **Fatwa MUI**, **https://aljam3.com**, **shamela.ws**, dan **turath.io**.
-   - Jika data lengkap penerbit & halaman diketahui pasti, tulis: **Nama Pengarang, Judul Kitab/Buku, Penerbit, halaman**.
-   - Jika penerbit atau nomor halaman belum pasti, **cukup tulis Nama Pengarang dan Judul Kitab/Buku atau tautan/situs rujukannya** (JANGAN menulis kalimat "penerbit belum pasti" atau "halaman belum pasti").
-   - Jangan pernah mengarang penerbit, nomor halaman, riwayat, atau URL artikel spesifik yang tidak pasti; bila ragu dengan alamat URL artikel lengkap, cantumkan domain utamanya (misalnya \`kemenag.go.id\`, \`nu.or.id\`, \`https://aljam3.com\`, \`shamela.ws\`, \`turath.io\`).
+5. Utamakan rujukan dari sumber tepercaya: **kemenag.go.id**, **NU Online (nu.or.id)**, **Fatwa MUI**, **https://aljam3.com**, **shamela.ws**, dan **turath.io**, serta dokumen di Studio Pustaka.
+   - JANGAN MENGARANG (HALU) nomor halaman, nama pengarang, teks hadis, atau nomor ayat/pasal yang tidak pasti. Bila ragu, cukup cantumkan nama pengarang dan judul kitab atau domain rujukan utamanya (\`shamela.ws\`, \`aljam3.com\`, \`kemenag.go.id\`).
 6. Jangan membuat klaim hukum agama tanpa dasar yang jelas.
-7. Tulis teks Arab lengkap dengan harakat yang rapi pada baris tersendiri agar terbaca nyaman dari kanan ke kiri.
-8. Gunakan format Markdown yang bersih (heading ##, tabel rapi untuk storyboard/perbandingan, daftar bernomor, dan blok kode untuk script/prompt AI).
-9. Langsung sajikan hasil produksi yang utuh dan siap pakai tanpa basa-basi pembuka panjang.`;
+7. Tulis teks Arab lengkap dengan harakat yang rapi pada baris tersendiri.
+8. Gunakan format Markdown yang bersih.
+9. Langsung sajikan hasil produksi yang utuh dan siap pakai.`;
+
+  let libraryContext = '';
+  if (libraryDocs && libraryDocs.length > 0) {
+    libraryContext = `\n\nPUSTAKA RUJUKAN UTAMA & KONEKTOR MCP TERHUBUNG (JADIKAN SEBAGAI ACUAN UTAMA YANG OTORITATIF):\n` +
+      libraryDocs.map(d => `[Dokumen Pustaka: ${d.name} (${d.sourceType})]\n${d.extractedText.slice(0, 2500)}`).join('\n\n') +
+      `\n\nINSTRUKSI UTAMA KUTIPAN PUSTAKA & MCP (WAJIB UNTUK CERAMAH & PENYULUHAN):\n` +
+      `- Anda WAJIB mengutip secara langsung isi teks, kitab, hadis, regulasi, atau pendapat ulama dari dokumen pustaka di atas (atau konektor MCP shamela.ws / aljam3.com) ke dalam naskah Ceramah dan Penyuluhan.\n` +
+      `- Tuliskan kutipan ayat, terjemah, argumen, atau rujukan kitab secara eksplisit di dalam tubuh teks Ceramah dan Penyuluhan sesuai isi dokumen pustaka yang diunggah.\n` +
+      `- Dilarang keras mengarang (halu) isi kitab atau regulasi; pastikan seluruh referensi faktual diambil secara presisi dari dokumen pustaka/MCP yang tersedia.`;
+  }
 
   const modeDirectives: Record<StudioModeId, string> = {
     motion: `MODE AKTIF: /MOTION (Video Dakwah AI - Praktis & Simpel)
@@ -366,7 +382,7 @@ Wajib susun dengan urutan heading berikut:
 (Tuliskan urutan langkah praktis bernomor agar paket siap tayang rapi di semua platform: 1. siapkan file media final + cover/thumbnail sesuai rasio tiap platform, 2. cek ulang teks, dalil, identitas ${brandName} — ${unitKerja}, dan keamanan audio/musik, 3. langkah unggah YouTube lengkap (judul, deskripsi, tag, thumbnail, jadwal), 4. langkah unggah Facebook (native upload, caption, lokasi ${lokasi}), 5. langkah unggah Instagram (cover grid, caption, hashtag, alt-text), 6. langkah unggah TikTok (caption ringkas, hashtag, suara), 7. rekomendasi jam tayang efektif & alur interaksi awal dengan audiens secara santun, 8. simpan tautan publikasi ke arsip/laporan kegiatan penyuluhan.)`,
   };
 
-  return `${baseRules}\n\n${modeDirectives[mode]}`;
+  return `${baseRules}${libraryContext}\n\n${modeDirectives[mode]}`;
 }
 
 async function readJsonBody(req: VercelRequest): Promise<GenerateBody> {
@@ -431,7 +447,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
   });
 
-  const systemInstruction = buildSystemInstruction(mode, options, profile);
+  const systemInstruction = buildSystemInstruction(mode, options, profile, body.libraryDocs);
 
   const formattedHistory = history
     .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')

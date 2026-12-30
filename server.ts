@@ -42,12 +42,19 @@ interface HistoryItem {
   content: string;
 }
 
+interface LibraryDocPayload {
+  name: string;
+  extractedText: string;
+  sourceType: string;
+}
+
 interface GenerateBody {
   mode?: string;
   prompt?: string;
   options?: Record<string, string>;
   profile?: ProfilePayload;
   history?: HistoryItem[];
+  libraryDocs?: LibraryDocPayload[];
 }
 
 const VALID_MODES = new Set<StudioModeId>([
@@ -73,7 +80,8 @@ function formatTanggalIndonesia(dateStr?: string): string {
 function buildSystemInstruction(
   mode: StudioModeId,
   options: Record<string, string>,
-  profile: ProfilePayload
+  profile: ProfilePayload,
+  libraryDocs?: LibraryDocPayload[]
 ): string {
   const brandName = (profile.brandName || 'Mas Suluh').trim();
   const unitKerja = (profile.unitKerja || 'KUA Gumukmas').trim();
@@ -104,6 +112,16 @@ ATURAN UTAMA (WAJIB DIPATUHI):
 7. Tulis teks Arab lengkap dengan harakat yang rapi pada baris tersendiri agar terbaca nyaman dari kanan ke kiri.
 8. Gunakan format Markdown yang bersih (heading ##, tabel rapi untuk storyboard/perbandingan, daftar bernomor, dan blok kode untuk script/prompt AI).
 9. Langsung sajikan hasil produksi yang utuh dan siap pakai tanpa basa-basi pembuka panjang.`;
+
+  let libraryContext = '';
+  if (libraryDocs && libraryDocs.length > 0) {
+    libraryContext = `\n\nPUSTAKA RUJUKAN UTAMA & KONEKTOR MCP TERHUBUNG (JADIKAN SEBAGAI ACUAN UTAMA YANG OTORITATIF):\n` +
+      libraryDocs.map(d => `[Dokumen Pustaka: ${d.name} (${d.sourceType})]\n${d.extractedText.slice(0, 2500)}`).join('\n\n') +
+      `\n\nINSTRUKSI UTAMA KUTIPAN PUSTAKA & MCP (WAJIB UNTUK CERAMAH & PENYULUHAN):\n` +
+      `- Anda WAJIB mengutip secara langsung isi teks, kitab, hadis, regulasi, atau pendapat ulama dari dokumen pustaka di atas (atau konektor MCP shamela.ws / aljam3.com) ke dalam naskah Ceramah dan Penyuluhan.\n` +
+      `- Tuliskan kutipan ayat, terjemah, argumen, atau rujukan kitab secara eksplisit di dalam tubuh teks Ceramah dan Penyuluhan sesuai isi dokumen pustaka yang diunggah.\n` +
+      `- Dilarang keras mengarang (halu) isi kitab atau regulasi; pastikan seluruh referensi faktual diambil secara presisi dari dokumen pustaka/MCP yang tersedia.`;
+  }
 
   const modeDirectives: Record<StudioModeId, string> = {
     motion: `MODE AKTIF: /MOTION (Video Dakwah AI - Praktis & Simpel)
@@ -355,7 +373,7 @@ Wajib susun dengan urutan heading berikut:
 (Tuliskan urutan langkah praktis bernomor agar paket siap tayang rapi di semua platform: 1. siapkan file media final + cover/thumbnail sesuai rasio tiap platform, 2. cek ulang teks, dalil, identitas ${brandName} — ${unitKerja}, dan keamanan audio/musik, 3. langkah unggah YouTube lengkap (judul, deskripsi, tag, thumbnail, jadwal), 4. langkah unggah Facebook (native upload, caption, lokasi ${lokasi}), 5. langkah unggah Instagram (cover grid, caption, hashtag, alt-text), 6. langkah unggah TikTok (caption ringkas, hashtag, suara), 7. rekomendasi jam tayang efektif & alur interaksi awal dengan audiens secara santun, 8. simpan tautan publikasi ke arsip/laporan kegiatan penyuluhan.)`,
   };
 
-  return `${baseRules}\n\n${modeDirectives[mode]}`;
+  return `${baseRules}${libraryContext}\n\n${modeDirectives[mode]}`;
 }
 
 const app = express();
@@ -393,7 +411,7 @@ app.post('/api/studio/generate', async (req: Request, res: Response) => {
     return;
   }
 
-  const systemInstruction = buildSystemInstruction(mode, options, profile);
+  const systemInstruction = buildSystemInstruction(mode, options, profile, body.libraryDocs);
 
   const formattedHistory = history
     .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')

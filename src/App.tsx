@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArchiveView } from './components/ArchiveView';
 import { GuideView } from './components/GuideView';
+import { LibraryView } from './components/LibraryView';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { ProfileView } from './components/ProfileView';
 import { StudioWorkspace } from './components/StudioWorkspace';
@@ -8,6 +9,7 @@ import { TopBar } from './components/TopBar';
 import { MODE_MAP } from './data/modes';
 import {
   AppView,
+  LibraryDocument,
   PenyuluhProfile,
   SavedProduction,
   StudioMessage,
@@ -16,8 +18,10 @@ import {
 import {
   extractDocumentTitle,
   loadArchive,
+  loadLibrary,
   loadProfile,
   saveArchive,
+  saveLibrary,
   saveProfile,
 } from './utils/storage';
 
@@ -34,6 +38,7 @@ export default function App() {
   const [activeMode, setActiveMode] = useState<StudioModeId>('tafsir');
   const [profile, setProfile] = useState<PenyuluhProfile>(() => loadProfile());
   const [archive, setArchive] = useState<SavedProduction[]>(() => loadArchive());
+  const [library, setLibrary] = useState<LibraryDocument[]>(() => loadLibrary());
   const [optionsByMode, setOptionsByMode] = useState<Record<StudioModeId, Record<string, string>>>(() => ({
     motion: defaultOptionsForMode('motion'),
     ceramah: defaultOptionsForMode('ceramah'),
@@ -57,6 +62,18 @@ export default function App() {
   useEffect(() => {
     saveArchive(archive);
   }, [archive]);
+
+  useEffect(() => {
+    saveLibrary(library);
+  }, [library]);
+
+  const handleAddLibraryDoc = (doc: LibraryDocument) => {
+    setLibrary((prev) => [doc, ...prev]);
+  };
+
+  const handleDeleteLibraryDoc = (id: string) => {
+    setLibrary((prev) => prev.filter((d) => d.id !== id));
+  };
 
   const currentAssistantContent =
     [...messages].reverse().find((m) => m.role === 'assistant')?.content ?? '';
@@ -166,6 +183,7 @@ export default function App() {
             onSaveArchive={handleSaveToArchive}
             isArchivedCurrent={Boolean(currentKey && currentKey === lastSavedKey)}
             onResetSession={handleNewProduction}
+            libraryDocs={library}
           />
         )}
 
@@ -177,6 +195,14 @@ export default function App() {
             onUpdateItem={handleUpdateArchiveItem}
             onOpenInStudio={handleOpenInStudio}
             onStartNew={handleNewProduction}
+          />
+        )}
+
+        {activeView === 'pustaka' && (
+          <LibraryView
+            documents={library}
+            onAddDocument={handleAddLibraryDoc}
+            onDeleteDocument={handleDeleteLibraryDoc}
           />
         )}
 

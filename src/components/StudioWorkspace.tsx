@@ -23,7 +23,7 @@ import {
   STUDIO_IMAGES,
   STUDIO_MODES,
 } from '../data/modes';
-import { PenyuluhProfile, StudioMessage, StudioModeId } from '../types';
+import { LibraryDocument, PenyuluhProfile, StudioMessage, StudioModeId } from '../types';
 import { exportElementToPdf } from '../utils/pdf';
 import {
   downloadMarkdownFile,
@@ -49,6 +49,7 @@ interface StudioWorkspaceProps {
   onSaveArchive: (title: string, brief: string, content: string, mode: StudioModeId, options: Record<string, string>, messages: StudioMessage[]) => void;
   isArchivedCurrent: boolean;
   onResetSession: () => void;
+  libraryDocs: LibraryDocument[];
 }
 
 export function StudioWorkspace({
@@ -65,6 +66,7 @@ export function StudioWorkspace({
   onSaveArchive,
   isArchivedCurrent,
   onResetSession,
+  libraryDocs,
 }: StudioWorkspaceProps) {
   const [followUp, setFollowUp] = useState('');
   const [isStreaming, setIsStreaming] = useState(false);
@@ -168,6 +170,7 @@ export function StudioWorkspace({
           prompt: trimmed,
           options,
           profile,
+          libraryDocs,
           history: priorMessages.map((m) => ({ role: m.role, content: m.content })),
         }),
         signal: controller.signal,

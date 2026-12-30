@@ -14,6 +14,7 @@ interface TopBarProps {
 const NAV_ITEMS: Array<{ id: AppView; label: string }> = [
   { id: 'studio', label: 'Studio' },
   { id: 'arsip', label: 'Arsip' },
+  { id: 'pustaka', label: 'Pustaka' },
   { id: 'panduan', label: 'Panduan' },
   { id: 'profil', label: 'Profil' },
 ];

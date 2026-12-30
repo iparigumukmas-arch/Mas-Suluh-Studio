@@ -1,5 +1,5 @@
 import { DEFAULT_PROFILE } from '../data/modes';
-import { PenyuluhProfile, SavedProduction } from '../types';
+import { LibraryDocument, PenyuluhProfile, SavedProduction } from '../types';
 
 const PROFILE_KEY = 'idaps_profile_v1';
 const ARCHIVE_KEY = 'idaps_archive_v1';
@@ -187,4 +187,74 @@ export function slugifyFilename(title: string): string {
     .replace(/\s+/g, '-')
     .slice(0, 48);
   return slug || 'materi-isda-prodio';
+}
+
+const LIBRARY_KEY = 'isda_library_v1';
+
+export function loadLibrary(): LibraryDocument[] {
+  try {
+    const raw = localStorage.getItem(LIBRARY_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveLibrary(items: LibraryDocument[]): void {
+  try {
+    localStorage.setItem(LIBRARY_KEY, JSON.stringify(items.slice(0, 100)));
+  } catch {
+    // Ignore storage quota
+  }
+}
+
+export function parseUploadedFile(file: File): Promise<LibraryDocument> {
+  return new Promise((resolve, reject) => {
+    const lowerName = file.name.toLowerCase();
+    let fileType: LibraryDocument['fileType'] = 'other';
+    if (lowerName.endsWith('.pdf')) fileType = 'pdf';
+    else if (lowerName.endsWith('.doc') || lowerName.endsWith('.docx')) fileType = 'word';
+    else if (lowerName.endsWith('.xls') || lowerName.endsWith('.xlsx') || lowerName.endsWith('.csv')) fileType = 'excel';
+    else if (lowerName.endsWith('.txt') || lowerName.endsWith('.md')) fileType = 'txt';
+
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Gagal membaca file pustaka.'));
+    reader.onload = () => {
+      const resVal = reader.result;
+      let extractedText = '';
+      if (typeof resVal === 'string' && (fileType === 'txt' || resVal.startsWith('data:text'))) {
+        if (resVal.startsWith('data:')) {
+          try {
+            const base64 = resVal.split(',')[1];
+            extractedText = atob(base64);
+          } catch {
+            extractedText = `[Dokumen ${file.name} - Ukuran ${Math.round(file.size / 1024)} KB]`;
+          }
+        } else {
+          extractedText = resVal;
+        }
+      } else {
+        extractedText = `[Dokumen Referensi: ${file.name} (${fileType.toUpperCase()}, ${Math.round(file.size / 1024)} KB) - Diunggah sebagai rujukan utama pustaka ISDA' Prodio]`;
+      }
+
+      const doc: LibraryDocument = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        name: file.name,
+        fileType,
+        size: file.size,
+        uploadedAt: new Date().toISOString(),
+        extractedText: extractedText.slice(0, 10000),
+        sourceType: 'upload',
+      };
+      resolve(doc);
+    };
+
+    if (fileType === 'txt' || lowerName.endsWith('.csv') || lowerName.endsWith('.md')) {
+      reader.readAsText(file, 'utf-8');
+    } else {
+      reader.readAsDataURL(file);
+    }
+  });
 }

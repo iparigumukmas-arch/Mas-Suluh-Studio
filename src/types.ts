@@ -10,7 +10,18 @@ export type StudioModeId =
   | 'tafsir'
   | 'publikasi';
 
-export type AppView = 'studio' | 'arsip' | 'panduan' | 'profil';
+export type AppView = 'studio' | 'arsip' | 'pustaka' | 'panduan' | 'profil';
+
+export interface LibraryDocument {
+  id: string;
+  name: string;
+  fileType: 'pdf' | 'word' | 'excel' | 'txt' | 'other';
+  size: number;
+  uploadedAt: string;
+  extractedText: string;
+  sourceType: 'upload' | 'mcp_shamela' | 'mcp_aljam3';
+  sourceUrl?: string;
+}
 
 export interface PenyuluhProfile {
   nama: string;
