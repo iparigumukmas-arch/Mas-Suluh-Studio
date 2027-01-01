@@ -289,6 +289,27 @@ Paragraf pembuka resmi formal: "Pada hari ini, ..., tanggal ${tanggalFormatted}$
 ("Demikian Berita Acara Kegiatan ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya." — jangan buat kolom tanda tangan manual karena aplikasi menampilkan blok tanda tangan resmi otomatis.)`;
       }
 
+      if (jenis === 'bimbingan_konsultasi') {
+        return `MODE AKTIF: /PENYULUH — BIMBINGAN & KONSULTASI
+Peran Anda: Penyuluh Agama Islam sebagai konsultan yang empatik, bijaksana, objektif, dan tidak menghakimi.
+${sharedMeta}
+
+Wajib susun dokumen **BIMBINGAN & KONSULTASI** yang **RINGKAS, PADAT, JERNIH, dan siap cetak (±1 halaman)** dengan urutan berikut:
+# Bimbingan & Konsultasi${namaKegiatan ? `: ${namaKegiatan}` : ''}
+## Data Layanan Konsultasi
+(Gunakan tabel Markdown ringkas: Topik / Layanan | Hari/Tanggal | Waktu | Tempat | Konsultan / Penyuluh | Warga / Klien | Unit Kerja — persis sesuai data di atas; jangan mengarang identitas pribadi warga bila tidak disebutkan.)
+## A. Pokok Permasalahan / Pertanyaan Warga
+(Rangkum secara objektif dan singkat pertanyaan/permasalahan hukum agama, dinamika rumah tangga, atau sosial keagamaan yang diajukan warga.)
+## B. Tinjauan Hukum Agama
+(Jelaskan dengan tenang dan jelas berdasarkan Al-Qur'an, Hadis, serta pendapat ulama mu'tabar. Bedakan tegas Ayat, Hadis, dan **Pendapat Ulama**. Jika relevan dengan dokumen Studio Pustaka/MCP yang tersedia, kutip secara langsung dan akurat. Jangan mengarang dalil atau nomor halaman.)
+## C. Tinjauan Legalitas & Regulasi Negara
+(Jelaskan secara ringkas ketentuan hukum positif/regulasi negara yang relevan—seperti UU Perkawinan, KHI, regulasi Kemenag, atau Fatwa MUI—yang pasti diketahui. **Jangan mengarang nomor pasal/ayat/tahun regulasi jika tidak pasti**; nyatakan perlunya verifikasi resmi bila diperlukan.)
+## D. Nasihat Komprehensif & Solusi Bersama
+(Berikan nasihat yang meneduhkan, realistis, dan langkah solusi konkret yang dapat disepakati bersama secara musyawarah tanpa menyudutkan pihak mana pun.)
+## E. Kesimpulan & Tindak Lanjut
+(Tutup secara ringkas dalam 2–3 poin langkah tindak lanjut. JANGAN buat blok tanda tangan manual karena aplikasi menyisipkan blok tanda tangan resmi Penyuluh beserta gambar tanda tangan secara otomatis.)`;
+      }
+
       return `MODE AKTIF: /PENYULUH (Materi Penyuluhan Agama)
 ${sharedMeta}
 

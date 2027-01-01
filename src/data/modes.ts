@@ -443,21 +443,21 @@ export const STUDIO_MODES: StudioModeConfig[] = [
     shortTitle: 'Penyuluh',
     group: 'distribusi_sistem',
     description:
-      'Susun Materi Penyuluhan, Proposal Kegiatan, Laporan Kegiatan, maupun Berita Acara Kegiatan resmi lengkap dengan nama kegiatan, tanggal, waktu, tempat, narasumber, peserta, serta blok tanda tangan penyuluh.',
-    formatLabel: 'Materi · Proposal · Laporan · Berita Acara',
+      'Susun Materi Penyuluhan, Proposal Kegiatan, Laporan Kegiatan, Berita Acara Kegiatan, maupun dokumen Bimbingan & Konsultasi (hukum agama, rumah tangga, sosial keagamaan) yang ringkas dengan tinjauan agama & negara serta blok tanda tangan penyuluh.',
+    formatLabel: 'Materi · Proposal · Laporan · BA · Konsultasi',
     deliverables: [
       'Materi Penyuluhan lengkap',
       'Proposal Kegiatan siap ajukan',
       'Laporan Kegiatan resmi',
       'Berita Acara Kegiatan resmi',
-      'Sesuai nama, waktu, tempat, narasumber & peserta',
-      'Kop & gambar tanda tangan otomatis',
+      'Bimbingan & Konsultasi (ringkas + aspek agama & negara)',
+      'Kop & gambar tanda tangan penyuluh otomatis',
     ],
-    placeholder: 'Tambahkan detail khusus, tema pokok bahasan, latar belakang, atau hasil kegiatan (opsional bila Nama Kegiatan sudah diisi)...',
+    placeholder: 'Tambahkan detail khusus, pertanyaan warga, kronologi singkat, tema pokok bahasan, atau hasil kegiatan...',
     examples: [
       'Penguatan ketahanan keluarga bagi pasangan muda',
-      'Literasi moderasi beragama di lingkungan desa',
-      'Pendampingan sertifikasi halal bagi pelaku UMKM',
+      'Konsultasi warga terkait rujuk setelah talak dan pencatatan di KUA',
+      'Konsultasi dinamika rumah tangga dan komunikasi suami istri',
     ],
     fields: [
       {
@@ -467,6 +467,7 @@ export const STUDIO_MODES: StudioModeConfig[] = [
         defaultValue: 'materi',
         options: [
           { value: 'materi', label: 'Materi Penyuluhan' },
+          { value: 'bimbingan_konsultasi', label: 'Bimbingan & Konsultasi' },
           { value: 'proposal', label: 'Proposal Kegiatan' },
           { value: 'laporan', label: 'Laporan Kegiatan' },
           { value: 'berita_acara', label: 'Berita Acara Kegiatan' },
@@ -582,6 +583,8 @@ export function detectModeFromCommand(text: string): { mode: StudioModeId | null
 
 export function getPenyuluhHeaderTitle(jenisDokumen?: string): string {
   switch (jenisDokumen) {
+    case 'bimbingan_konsultasi':
+      return 'BIMBINGAN & KONSULTASI';
     case 'proposal':
       return 'PROPOSAL KEGIATAN';
     case 'laporan':
