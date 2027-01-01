@@ -61,6 +61,44 @@ export const STUDIO_MODES: StudioModeConfig[] = [
     ],
   },
   {
+    id: 'hadits',
+    command: '/hadits',
+    title: 'Studio Hadits',
+    shortTitle: 'Hadits',
+    group: 'dakwah_kajian',
+    description:
+      'Kaji hadis pilihan secara teliti dan tepercaya: teks lengkap berharakat, terjemah, takhrij hadis (mukharrij & derajat), asbabul wurud, syarah/penjelasan ulama, pelajaran & hikmah, serta implementasi harian.',
+    formatLabel: 'RTL Arab · Takhrij & Syarah',
+    deliverables: [
+      'Teks lengkap berharakat',
+      'Terjemah',
+      'Takhrij Hadits',
+      'Asbabul Wurud',
+      'Syarah/Penjelasan Ulama',
+      'Pelajaran & Hikmah',
+      'Implementasi Harian',
+    ],
+    placeholder: 'Contoh: Hadis tentang niat (Innamal a’malu bin-niyyat) atau hadis senyum adalah sedekah...',
+    examples: [
+      'Hadis Innama al-a’malu bin-niyyat (HR. Bukhari & Muslim)',
+      'Hadis tentang sebaik-baik manusia adalah yang paling bermanfaat',
+      'Hadis tentang adab bertetangga dan memuliakan tamu',
+    ],
+    fields: [
+      {
+        key: 'pendekatan',
+        label: 'Fokus Kajian',
+        type: 'select',
+        defaultValue: 'Implementatif Masyarakat',
+        options: [
+          { value: 'Implementatif Masyarakat', label: 'Implementatif Masyarakat' },
+          { value: 'Takhrij & Syarah Ringkas', label: 'Takhrij & Syarah Ringkas' },
+          { value: 'Tematik Akhlak & Keluarga', label: 'Tematik Akhlak & Keluarga' },
+        ],
+      },
+    ],
+  },
+  {
     id: 'kitab',
     command: '/kitab',
     title: 'Analisis Kitab Turats',
@@ -534,7 +572,7 @@ export const CORE_PRINCIPLES = [
 ];
 
 export function detectModeFromCommand(text: string): { mode: StudioModeId | null; strippedText: string } {
-  const match = text.match(/^\s*\/(motion|ceramah|kitab|flyer|infografis|penyuluh|reels|siber|tafsir|publikasi)(?:\s+([\s\S]*))?$/i);
+  const match = text.match(/^\s*\/(motion|ceramah|kitab|hadits|flyer|infografis|penyuluh|reels|siber|tafsir|publikasi)(?:\s+([\s\S]*))?$/i);
   if (!match) {
     return { mode: null, strippedText: text };
   }

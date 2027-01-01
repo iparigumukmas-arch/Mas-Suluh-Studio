@@ -19,6 +19,7 @@ type StudioModeId =
   | 'motion'
   | 'ceramah'
   | 'kitab'
+  | 'hadits'
   | 'flyer'
   | 'infografis'
   | 'penyuluh'
@@ -61,6 +62,7 @@ const VALID_MODES = new Set<StudioModeId>([
   'motion',
   'ceramah',
   'kitab',
+  'hadits',
   'flyer',
   'infografis',
   'penyuluh',
@@ -346,6 +348,26 @@ Wajib susun dengan urutan heading berikut:
 ## 5. Pelajaran & Hikmah
 ## 6. Implementasi Harian
 (Langkah praktis yang ringan dan realistis untuk masyarakat umum.)`,
+
+    hadits: `MODE AKTIF: /HADITS (Studio Hadits — Kajian & Takhrij Hadis)
+Parameter kajian:
+- Fokus kajian: ${options.pendekatan || 'Implementatif Masyarakat'}
+
+Wajib susun dengan urutan heading berikut:
+## 1. Teks Lengkap Berharakat
+(Tampilkan matan/teks Arab hadis lengkap dengan harakat/syakal yang rapi dan teliti pada baris tersendiri. Jika ada riwayat dari pustaka/MCP yang diunggah, kutip persis sesuai sumber tersebut.)
+## 2. Terjemah
+(Terjemah bahasa Indonesia yang akurat, jernih, santun, dan mudah dipahami masyarakat umum.)
+## 3. Takhrij Hadits
+(Sebutkan mukharrij/kitab sumber utama seperti Shahih al-Bukhari, Shahih Muslim, Sunan Abi Dawud, at-Tirmidzi, an-Nasa'i, Ibnu Majah, atau Musnad Ahmad beserta sahabat perawi dan status/derajat hadis [shahih/hasan/dha'if] bila terverifikasi. Utamakan rujukan **shamela.ws**, **aljam3.com**, **turath.io**, **nu.or.id**, **kemenag.go.id**, Fatwa MUI, dan dokumen Studio Pustaka. JANGAN mengarang nomor hadis, nomor juz/halaman, atau status hadis jika tidak pasti — nyatakan "belum pasti" bila perlu diverifikasi.)
+## 4. Asbabul Wurud
+(Paparkan latar belakang atau sebab disabdakannya hadis berdasarkan riwayat/kitab tepercaya seperti *Al-Bayan wat Ta'rif* atau syarah mu'tabar. Jika tidak ditemukan asbabul wurud khusus atau status riwayatnya belum pasti, nyatakan dengan jujur.)
+## 5. Syarah / Penjelasan Ulama
+(Uraikan penjelasan makna hadis dari para ulama syarah mu'tabar seperti Ibnu Hajar al-Asqalani dalam *Fathul Bari*, Imam an-Nawawi dalam *Syarah Shahih Muslim* / *Riyadhus Shalihin*, Ibnu Rajab al-Hanbali, atau ulama Nusantara/NU Online. Bedakan secara tegas sebagai **Pendapat Ulama** dari teks hadisnya.)
+## 6. Pelajaran & Hikmah
+(Sajikan poin-poin pelajaran, nilai akidah/akhlak/fikih, dan hikmah kehidupan yang terkandung dalam hadis secara runtut dan hangat.)
+## 7. Implementasi Harian
+(Langkah praktis yang ringan, konkret, dan realistis untuk diamalkan sehari-hari oleh individu, keluarga, dan masyarakat.)`,
 
     publikasi: `MODE AKTIF: /PUBLIKASI (Paket Publikasi Lintas Platform)
 Parameter publikasi:

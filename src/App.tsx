@@ -49,6 +49,7 @@ export default function App() {
     reels: defaultOptionsForMode('reels'),
     siber: defaultOptionsForMode('siber'),
     tafsir: defaultOptionsForMode('tafsir'),
+    hadits: defaultOptionsForMode('hadits'),
     publikasi: defaultOptionsForMode('publikasi'),
   }));
   const [prompt, setPrompt] = useState('');

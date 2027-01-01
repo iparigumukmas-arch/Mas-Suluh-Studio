@@ -2,6 +2,7 @@ export type StudioModeId =
   | 'motion'
   | 'ceramah'
   | 'kitab'
+  | 'hadits'
   | 'flyer'
   | 'infografis'
   | 'penyuluh'
