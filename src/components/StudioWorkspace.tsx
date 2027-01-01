@@ -31,6 +31,7 @@ import {
   resizeSignatureImage,
   slugifyFilename,
 } from '../utils/storage';
+import { AiHelperWarning } from './AiHelperWarning';
 import { CeramahDocument } from './CeramahDocument';
 import { MarkdownRenderer } from './MarkdownRenderer';
 import { SignatureBlock } from './SignatureBlock';
@@ -517,7 +518,7 @@ export function StudioWorkspace({
               {/* 4-column studio overview strip */}
               <div className="grid grid-cols-2 lg:grid-cols-4 border border-[#E4DFD5] bg-white rounded-xl divide-y lg:divide-y-0 lg:divide-x divide-[#E4DFD5] overflow-hidden">
                 <div className="p-5">
-                  <p className="font-display text-2xl font-semibold text-[#143A2F] tabular-nums">10 Mode</p>
+                  <p className="font-display text-2xl font-semibold text-[#143A2F] tabular-nums">11 Mode</p>
                   <p className="text-xs text-[#635C52] mt-1">Produksi dakwah & sistem</p>
                 </div>
                 <div className="p-5 border-l lg:border-l-0 border-[#E4DFD5]">
@@ -535,6 +536,9 @@ export function StudioWorkspace({
               </div>
             </section>
           )}
+
+          {/* Prominent AI Disclaimer — always visible in every Studio mode */}
+          <AiHelperWarning />
 
           {/* Mode Composer Card */}
           <form
@@ -870,6 +874,10 @@ export function StudioWorkspace({
                   {actionNotice}
                 </div>
               )}
+
+              <div className="no-print px-6 sm:px-9 pt-5">
+                <AiHelperWarning compact />
+              </div>
 
               {/* Conversation Thread */}
               <div className="px-6 sm:px-9 py-7 space-y-8">

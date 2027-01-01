@@ -15,6 +15,7 @@ import { MODE_MAP, STUDIO_MODES, getPenyuluhHeaderTitle } from '../data/modes';
 import { PenyuluhProfile, SavedProduction, StudioModeId } from '../types';
 import { exportElementToPdf } from '../utils/pdf';
 import { downloadMarkdownFile, slugifyFilename } from '../utils/storage';
+import { AiHelperWarning } from './AiHelperWarning';
 import { CeramahDocument } from './CeramahDocument';
 import { MarkdownRenderer } from './MarkdownRenderer';
 import { SignatureBlock } from './SignatureBlock';
@@ -363,6 +364,10 @@ export function ArchiveView({
                   {actionNotice}
                 </div>
               )}
+
+              <div className="no-print px-6 sm:px-9 pt-5">
+                <AiHelperWarning compact />
+              </div>
 
               <div ref={previewRef} className="print-canvas px-6 sm:px-8 py-6 max-w-3xl">
                 {isEditing ? (
